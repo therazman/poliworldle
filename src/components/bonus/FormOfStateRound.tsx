@@ -1,6 +1,6 @@
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { FORM_OF_STATE_OPTIONS } from '../../data/polity';
-import { getLocalizedPolityText } from '../../data/polity/ro';
+import { useLocalizedPolityText } from '../../data/polity/useLocalizedPolityText';
 import { getFormOption, UI_TEXT } from '../../i18n/translations';
 import type { BonusProgress, CountryRecord, FormOfState, Language } from '../../types/polity';
 import { InfoTooltip } from '../InfoTooltip';
@@ -23,7 +23,7 @@ export function FormOfStateRound({
   const t = UI_TEXT[lang];
   const answered = Boolean(answer);
   const correctMeta = getFormOption(country.formOfState, lang);
-  const localizedText = getLocalizedPolityText(country, lang);
+  const localizedText = useLocalizedPolityText(country, lang);
 
   return (
     <div className="space-y-4">

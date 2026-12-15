@@ -7,6 +7,7 @@ import {
   UI_TEXT,
 } from '../i18n/translations';
 import type { CountryRecord, Language } from '../types/polity';
+import { CountryFlag } from './CountryFlag';
 
 interface CountryAutocompleteProps {
   countries: readonly CountryRecord[];
@@ -128,10 +129,13 @@ export function CountryAutocomplete({
         <button
           type="submit"
           disabled={disabled || suggestions.length === 0}
-          className="inline-flex items-center gap-1.5 rounded-xl px-5 py-3 text-sm font-bold text-white shadow-xs transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-          style={{ backgroundColor: 'var(--accent-primary)' }}
+          className="inline-flex items-center gap-1.5 rounded-xl px-5 py-3 text-sm font-bold shadow-xs transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
+          style={{
+            backgroundColor: 'var(--accent-primary)',
+            color: 'var(--on-accent)',
+          }}
         >
-          <Send className="h-4 w-4" />
+          <Send className="h-4 w-4" aria-hidden="true" />
           {t.guessBtn}
         </button>
       </div>
@@ -163,7 +167,7 @@ export function CountryAutocomplete({
                   }}
                 >
                   <span className="flex items-center gap-2.5 font-semibold">
-                    <span className={`fi fi-${c.cca2.toLowerCase()} text-base`} />
+                    <CountryFlag cca2={c.cca2} className="h-4 shrink-0" />
                     {displayName}
                   </span>
                   <span className="text-xs" style={{ color: 'var(--text-muted)' }}>

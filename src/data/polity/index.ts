@@ -1,4 +1,4 @@
-import geoCountriesRaw from '../geoCountries.json';
+import geoCountriesRaw from '../geoMeta.json';
 import type {
   BlocId,
   CountryRecord,

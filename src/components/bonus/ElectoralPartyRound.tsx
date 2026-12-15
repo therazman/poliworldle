@@ -77,22 +77,22 @@ export function ElectoralPartyRound({
             return (
               <div
                 key={rawOpt.id}
-                className="flex items-center justify-between gap-1 rounded-xl border pr-1.5 transition"
+                className="flex min-w-0 items-center justify-between gap-1 rounded-xl border pr-1.5 transition"
                 style={{ borderColor, backgroundColor: bg }}
               >
                 <button
                   type="button"
                   disabled={submitted}
                   onClick={() => setSelectedElectoral(rawOpt.id)}
-                  className="flex flex-1 items-center justify-between gap-1 px-3 py-2.5 text-left cursor-pointer disabled:cursor-default"
+                  className="flex min-w-0 flex-1 items-center justify-between gap-1 px-3 py-2.5 text-left cursor-pointer disabled:cursor-default"
                   style={{ opacity: dimmed ? 0.5 : 1 }}
                 >
-                  <span className="text-sm font-bold">{opt.shortLabel}</span>
+                  <span className="truncate text-sm font-bold">{opt.shortLabel}</span>
                   {submitted && isCorrect && (
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: 'var(--success)' }} />
                   )}
                   {submitted && isSelected && !isCorrect && (
-                    <XCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                    <XCircle className="h-4 w-4 shrink-0" style={{ color: 'var(--danger)' }} />
                   )}
                 </button>
                 <InfoTooltip label={opt.label} text={opt.description} />
@@ -132,22 +132,22 @@ export function ElectoralPartyRound({
             return (
               <div
                 key={rawOpt.id}
-                className="flex items-center justify-between gap-1 rounded-xl border pr-1.5 transition"
+                className="flex min-w-0 items-center justify-between gap-1 rounded-xl border pr-1.5 transition"
                 style={{ borderColor, backgroundColor: bg }}
               >
                 <button
                   type="button"
                   disabled={submitted}
                   onClick={() => setSelectedParty(rawOpt.id)}
-                  className="flex flex-1 items-center justify-between gap-1 px-3 py-2.5 text-left cursor-pointer disabled:cursor-default"
+                  className="flex min-w-0 flex-1 items-center justify-between gap-1 px-3 py-2.5 text-left cursor-pointer disabled:cursor-default"
                   style={{ opacity: dimmed ? 0.5 : 1 }}
                 >
-                  <span className="text-xs font-bold">{opt.shortLabel}</span>
+                  <span className="truncate text-xs font-bold">{opt.shortLabel}</span>
                   {submitted && isCorrect && (
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: 'var(--success)' }} />
                   )}
                   {submitted && isSelected && !isCorrect && (
-                    <XCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                    <XCircle className="h-4 w-4 shrink-0" style={{ color: 'var(--danger)' }} />
                   )}
                 </button>
                 <InfoTooltip label={opt.label} text={opt.description} />

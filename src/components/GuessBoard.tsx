@@ -2,6 +2,7 @@ import { COUNTRY_BY_CCA2 } from '../data/polity';
 import { getCountryDisplayName, UI_TEXT } from '../i18n/translations';
 import { DIRECTION_ARROWS, formatDistance, proximityToSquares } from '../lib/geo';
 import type { GuessEntry, Language } from '../types/polity';
+import { CountryFlag } from './CountryFlag';
 
 interface GuessBoardProps {
   guesses: readonly GuessEntry[];
@@ -26,7 +27,7 @@ export function GuessBoard({ guesses, unit, lang }: GuessBoardProps) {
                 color: 'var(--text-muted)',
               }}
             >
-              <span className="font-mono-data opacity-60">{t.guessSlot(idx + 1)}</span>
+              <span className="font-mono-data opacity-75">{t.guessSlot(idx + 1)}</span>
             </div>
           );
         }
@@ -49,10 +50,7 @@ export function GuessBoard({ guesses, unit, lang }: GuessBoardProps) {
             }}
           >
             <div className="flex min-w-0 items-center gap-2.5">
-              <span
-                className={`fi fi-${entry.cca2.toLowerCase()} shrink-0 text-base`}
-                aria-hidden="true"
-              />
+              <CountryFlag cca2={entry.cca2} className="h-4 shrink-0" />
               <span className="truncate text-sm font-bold">{displayName}</span>
             </div>
 

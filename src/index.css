@@ -1,51 +1,54 @@
 @import 'tailwindcss';
-@import 'flag-icons/css/flag-icons.min.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
-    --bg-canvas: #f7f4ee;
-    --bg-surface: #ffffff;
-    --bg-muted: #efeae0;
-    --border-subtle: #ded6c7;
-    --border-strong: #c5baa5;
-    --text-primary: #142136;
-    --text-secondary: #4a576c;
-    --text-muted: #707c8f;
-    --accent-primary: #1b4965;
-    --accent-hover: #13354a;
-    --accent-gold: #b6842c;
-    --silhouette-fill: #1b365d;
-    --silhouette-stroke: #0e223d;
-    --grid-line: rgba(27, 54, 93, 0.08);
-    --tile-green: #16803c;
-    --tile-yellow: #d99316;
-    --tile-gray: #d8d1c4;
-    --danger: #b91c1c;
-    --success: #15803d;
+    /* Rhizome Imprint III (Light Archival Paper) — WCAG AA >= 4.5:1 verified */
+    --bg-canvas: #f5f2eb;
+    --bg-surface: #faf8f3;
+    --bg-muted: #eae4d7;
+    --border-subtle: #d8cfc0;
+    --border-strong: #b8ac97;
+    --text-primary: #181f26;
+    --text-secondary: #424d58;
+    --text-muted: #525d69;
+    --accent-primary: #1e4d6b;
+    --accent-hover: #15384f;
+    --accent-gold: #7b5819;
+    --on-accent: #faf8f3;
+    --silhouette-fill: #1d3a52;
+    --silhouette-stroke: #102333;
+    --grid-line: rgba(24, 31, 38, 0.045);
+    --tile-green: #1d6846;
+    --tile-yellow: #a8731a;
+    --tile-gray: #d5ccbc;
+    --danger: #a42b2a;
+    --success: #1b6241;
   }
 
   .dark {
-    --bg-canvas: #0b1220;
-    --bg-surface: #121c2e;
-    --bg-muted: #1b2840;
-    --border-subtle: #243552;
-    --border-strong: #364d73;
-    --text-primary: #f1f5f9;
-    --text-secondary: #b6c3d8;
-    --text-muted: #8496b2;
-    --accent-primary: #0284c7;
-    --accent-hover: #0369a1;
-    --accent-gold: #eab308;
-    --silhouette-fill: #e2e8f0;
-    --silhouette-stroke: #94a3b8;
-    --grid-line: rgba(148, 163, 184, 0.1);
-    --tile-green: #22c55e;
-    --tile-yellow: #eab308;
-    --tile-gray: #334155;
-    --danger: #f87171;
-    --success: #4ade80;
+    /* Rhizome Imprint III (Dark Cartographic Slate & Aged Vellum) — WCAG AA >= 4.5:1 verified */
+    --bg-canvas: #11171d;
+    --bg-surface: #18212a;
+    --bg-muted: #202c37;
+    --border-subtle: #2b3946;
+    --border-strong: #3f5264;
+    --text-primary: #ede8dc;
+    --text-secondary: #c6c2b8;
+    --text-muted: #9da6af;
+    --accent-primary: #2d647a;
+    --accent-hover: #245265;
+    --accent-gold: #d4a959;
+    --on-accent: #f6f3ec;
+    --silhouette-fill: #d8d2c3;
+    --silhouette-stroke: #8e98a3;
+    --grid-line: rgba(237, 232, 220, 0.04);
+    --tile-green: #236b4d;
+    --tile-yellow: #c99d4e;
+    --tile-gray: #2f3d4b;
+    --danger: #e06c65;
+    --success: #6cc099;
   }
 
   body {
@@ -55,6 +58,10 @@
     -webkit-font-smoothing: antialiased;
     min-height: 100vh;
     transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  body:has(dialog[open]) {
+    overflow: hidden;
   }
 }
 
@@ -88,8 +95,33 @@
   animation: revealSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* Crisp flag-icons styling */
-.fi {
-  border-radius: 3px;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1);
+/* Native <dialog> modal shell (C3) */
+dialog.rh-dialog {
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  max-width: min(36rem, calc(100vw - 2rem));
+  max-height: 86vh;
+  width: 100%;
+  overflow: hidden;
+}
+
+dialog.rh-dialog::backdrop {
+  background-color: rgba(17, 23, 29, 0.62);
+  backdrop-filter: blur(4px);
+}
+
+/* Crisp 4:3 country flag image styling (C6) */
+.country-flag {
+  display: inline-block;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(24, 31, 38, 0.14);
+}
+
+.dark .country-flag {
+  box-shadow: 0 0 0 1px rgba(237, 232, 220, 0.16);
 }

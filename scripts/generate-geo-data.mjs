@@ -165,7 +165,15 @@ const EXTRA_ALIASES = {
 };
 
 const missingGeometries = [];
-const output = [];
+const missingFlags = [];
+const metaOutput = [];
+
+const silhouettesDir = path.join(rootDir, 'public', 'silhouettes');
+const flagsDir = path.join(rootDir, 'public', 'flags');
+const flagIconsSrcDir = path.join(rootDir, 'node_modules', 'flag-icons', 'flags', '4x3');
+
+fs.mkdirSync(silhouettesDir, { recursive: true });
+fs.mkdirSync(flagsDir, { recursive: true });
 
 for (const c of sovereignRaw) {
   const ccn3 = String(c.ccn3 || '').padStart(3, '0');
@@ -180,6 +188,20 @@ for (const c of sovereignRaw) {
     missingGeometries.push(`${c.cca2} (${c.name.common}, ccn3=${ccn3})`);
   }
 
+  // Write on-demand silhouette file: public/silhouettes/{CCA2}.json
+  const silPath = path.join(silhouettesDir, `${c.cca2}.json`);
+  fs.writeFileSync(silPath, JSON.stringify({ d: silhouettePath }), 'utf8');
+
+  // Copy 4x3 SVG flag from flag-icons into public/flags/{cca2}.svg
+  const flagFile = `${c.cca2.toLowerCase()}.svg`;
+  const srcFlag = path.join(flagIconsSrcDir, flagFile);
+  const dstFlag = path.join(flagsDir, flagFile);
+  if (fs.existsSync(srcFlag)) {
+    fs.copyFileSync(srcFlag, dstFlag);
+  } else {
+    missingFlags.push(c.cca2);
+  }
+
   const borders = (c.borders || [])
     .map((cca3) => validCca3ToCca2.get(cca3))
     .filter(Boolean)
@@ -192,7 +214,7 @@ for (const c of sovereignRaw) {
   // Remove overly noisy short 2-letter aliases except helpful ones
   const altSpellings = [...aliasSet].filter((s) => s && s.trim().length >= 2);
 
-  output.push({
+  metaOutput.push({
     cca2: c.cca2,
     cca3: c.cca3,
     ccn3,
@@ -205,16 +227,20 @@ for (const c of sovereignRaw) {
     region: c.region,
     subregion: c.subregion || c.region,
     area: c.area,
-    silhouettePath,
   });
 }
 
-console.log(`Processed ${output.length} sovereign states.`);
+console.log(`Processed ${metaOutput.length} sovereign states.`);
 if (missingGeometries.length > 0) {
   console.warn('Missing geometries:', missingGeometries.join(', '));
 }
+if (missingFlags.length > 0) {
+  console.warn('Missing flags:', missingFlags.join(', '));
+}
 
-const outPath = path.join(rootDir, 'src', 'data', 'geoCountries.json');
+const outPath = path.join(rootDir, 'src', 'data', 'geoMeta.json');
 fs.mkdirSync(path.dirname(outPath), { recursive: true });
-fs.writeFileSync(outPath, JSON.stringify(output, null, 2), 'utf8');
+fs.writeFileSync(outPath, JSON.stringify(metaOutput), 'utf8');
 console.log(`Wrote ${outPath} (${(fs.statSync(outPath).size / 1024).toFixed(1)} KB)`);
+console.log(`Wrote ${metaOutput.length} silhouette files to ${silhouettesDir}`);
+console.log(`Copied ${metaOutput.length - missingFlags.length} flag SVGs to ${flagsDir}`);

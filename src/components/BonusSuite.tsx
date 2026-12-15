@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Award,
   Building2,
@@ -128,6 +128,7 @@ export function BonusSuite({
   ];
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const clampedIndex = Math.min(activeIndex, tabs.length - 1);
   const activeTab = tabs[clampedIndex].id;
 
@@ -137,10 +138,17 @@ export function BonusSuite({
   const goPrev = () => setActiveIndex((i) => Math.max(0, i - 1));
   const goNext = () => setActiveIndex((i) => Math.min(tabs.length - 1, i + 1));
 
+  const focusTab = (nextIdx: number) => {
+    setActiveIndex(nextIdx);
+    tabRefs.current[nextIdx]?.focus();
+  };
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName;
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (target?.getAttribute('role') === 'tab') return;
       if (e.key === 'ArrowLeft') setActiveIndex((i) => Math.max(0, i - 1));
       else if (e.key === 'ArrowRight')
         setActiveIndex((i) => Math.min(tabs.length - 1, i + 1));
@@ -180,7 +188,7 @@ export function BonusSuite({
               color: 'var(--text-primary)',
             }}
           >
-            <ChevronLeft className="h-4 w-4" />
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
           </button>
 
           <div
@@ -197,10 +205,33 @@ export function BonusSuite({
               return (
                 <button
                   key={tab.id}
+                  ref={(el) => {
+                    tabRefs.current[idx] = el;
+                  }}
+                  id={`bonus-tab-${tab.id}`}
                   role="tab"
                   aria-selected={isActive}
+                  aria-controls={`bonus-panel-${tab.id}`}
+                  aria-label={tab.label}
+                  tabIndex={isActive ? 0 : -1}
+                  title={tab.label}
                   type="button"
                   onClick={() => setActiveIndex(idx)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowLeft') {
+                      e.preventDefault();
+                      focusTab((idx - 1 + tabs.length) % tabs.length);
+                    } else if (e.key === 'ArrowRight') {
+                      e.preventDefault();
+                      focusTab((idx + 1) % tabs.length);
+                    } else if (e.key === 'Home') {
+                      e.preventDefault();
+                      focusTab(0);
+                    } else if (e.key === 'End') {
+                      e.preventDefault();
+                      focusTab(tabs.length - 1);
+                    }
+                  }}
                   className="inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-bold transition cursor-pointer"
                   style={{
                     backgroundColor: isActive
@@ -213,26 +244,30 @@ export function BonusSuite({
                         ? 'var(--tile-green)'
                         : 'var(--accent-primary)'
                       : 'var(--border-subtle)',
-                    color: isActive ? '#ffffff' : 'var(--text-primary)',
+                    color: isActive ? 'var(--on-accent)' : 'var(--text-primary)',
                   }}
                 >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">{tab.label}</span>
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="sr-only sm:not-sr-only">{tab.label}</span>
                   {status === 'correct' && (
                     <Check
-                      className={`h-3.5 w-3.5 ${
-                        isActive ? 'text-emerald-200' : 'text-emerald-600 dark:text-emerald-400'
-                      }`}
+                      className="h-3.5 w-3.5"
+                      style={{ color: isActive ? 'var(--on-accent)' : 'var(--success)' }}
+                      aria-hidden="true"
                     />
                   )}
                   {status === 'partial' && (
-                    <span className="h-2 w-2 rounded-full bg-amber-400" />
+                    <span
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: 'var(--tile-yellow)' }}
+                      aria-hidden="true"
+                    />
                   )}
                   {status === 'wrong' && (
                     <X
-                      className={`h-3.5 w-3.5 ${
-                        isActive ? 'text-rose-200' : 'text-rose-600 dark:text-rose-400'
-                      }`}
+                      className="h-3.5 w-3.5"
+                      style={{ color: isActive ? 'var(--on-accent)' : 'var(--danger)' }}
+                      aria-hidden="true"
                     />
                   )}
                 </button>
@@ -252,13 +287,19 @@ export function BonusSuite({
               color: 'var(--text-primary)',
             }}
           >
-            <ChevronRight className="h-4 w-4" />
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>
 
       {/* Active Section / Finale Dossier Body */}
-      <div className="p-4 sm:p-5">
+      <div
+        id={`bonus-panel-${activeTab}`}
+        role="tabpanel"
+        aria-labelledby={`bonus-tab-${activeTab}`}
+        tabIndex={0}
+        className="p-4 sm:p-5 outline-none"
+      >
         {activeTab === 'form' && (
           <FormOfStateRound
             country={country}

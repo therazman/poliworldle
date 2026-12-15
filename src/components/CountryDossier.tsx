@@ -7,7 +7,7 @@ import {
   Share2,
 } from 'lucide-react';
 import { REGIME_TYPE_OPTIONS } from '../data/polity';
-import { getLocalizedPolityText } from '../data/polity/ro';
+import { useLocalizedPolityText } from '../data/polity/useLocalizedPolityText';
 import {
   getBlocLabel,
   getCountryDisplayName,
@@ -43,7 +43,7 @@ export function CountryDossier({
   const [copied, setCopied] = useState(false);
   const t = UI_TEXT[lang];
   const countryName = getCountryDisplayName(country, lang);
-  const localizedText = getLocalizedPolityText(country, lang);
+  const localizedText = useLocalizedPolityText(country, lang);
 
   const regimeRaw = REGIME_TYPE_OPTIONS.find((r) => r.id === country.regimeType)!;
   const regimeOpt = getRegimeOption(country.regimeType, lang);
@@ -80,7 +80,7 @@ export function CountryDossier({
             </h3>
             <span
               className="font-mono-data inline-block text-xs font-bold"
-              style={{ color: 'var(--tile-green)' }}
+              style={{ color: 'var(--success)' }}
             >
               {t.dossierCompleteBadge(poliSciScore, 6)}
             </span>
@@ -97,7 +97,7 @@ export function CountryDossier({
             color: 'var(--text-secondary)',
           }}
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           {t.dossierReviewRounds.replace('← ', '')}
         </button>
       </div>
@@ -165,20 +165,26 @@ export function CountryDossier({
         <button
           type="button"
           onClick={handleShare}
-          className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:opacity-90 cursor-pointer"
-          style={{ backgroundColor: 'var(--tile-green)' }}
+          className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold shadow-xs transition hover:opacity-90 cursor-pointer"
+          style={{
+            backgroundColor: 'var(--tile-green)',
+            color: 'var(--on-accent)',
+          }}
         >
-          {copied ? <Check className="h-4 w-4" /> : <Share2 className="h-4 w-4" />}
+          {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Share2 className="h-4 w-4" aria-hidden="true" />}
           {copied ? t.copiedResults : t.shareResults}
         </button>
 
         <button
           type="button"
           onClick={onPlayPractice}
-          className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:opacity-90 cursor-pointer"
-          style={{ backgroundColor: 'var(--accent-primary)' }}
+          className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold shadow-xs transition hover:opacity-90 cursor-pointer"
+          style={{
+            backgroundColor: 'var(--accent-primary)',
+            color: 'var(--on-accent)',
+          }}
         >
-          <RefreshCw className="h-3.5 w-3.5" />
+          <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
           {session.mode === 'daily' ? t.playPractice : t.nextPractice}
         </button>
       </div>

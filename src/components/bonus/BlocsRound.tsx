@@ -86,7 +86,7 @@ export function BlocsRound({
           return (
             <div
               key={bloc}
-              className="flex items-center justify-between gap-1 rounded-xl border pr-1 transition"
+              className="flex min-w-0 items-center justify-between gap-1 overflow-hidden rounded-xl border pr-1 transition"
               style={{
                 borderColor,
                 backgroundColor: bgColor,
@@ -96,14 +96,30 @@ export function BlocsRound({
                 type="button"
                 disabled={submitted}
                 onClick={() => toggleBloc(bloc)}
-                className="flex flex-1 items-center justify-between gap-1 px-2.5 py-2.5 text-left cursor-pointer disabled:cursor-default"
+                className="flex min-w-0 flex-1 items-center justify-between gap-1 px-2.5 py-2.5 text-left cursor-pointer disabled:cursor-default"
                 style={{ opacity: dimmed ? 0.5 : 1 }}
               >
                 <span className="truncate text-xs font-bold">{meta.name}</span>
-                {tag === 'hit' && <Check className="h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />}
-                {tag === 'wrong' && <X className="h-3.5 w-3.5 shrink-0 text-rose-600 dark:text-rose-400" />}
+                {tag === 'hit' && (
+                  <Check
+                    className="h-3.5 w-3.5 shrink-0"
+                    style={{ color: 'var(--success)' }}
+                    aria-hidden="true"
+                  />
+                )}
+                {tag === 'wrong' && (
+                  <X
+                    className="h-3.5 w-3.5 shrink-0"
+                    style={{ color: 'var(--danger)' }}
+                    aria-hidden="true"
+                  />
+                )}
                 {tag === 'missed' && (
-                  <span className="h-2 w-2 shrink-0 rounded-full bg-amber-400" />
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: 'var(--tile-yellow)' }}
+                    aria-hidden="true"
+                  />
                 )}
               </button>
               <InfoTooltip label={meta.name} text={meta.fullName} />
@@ -120,8 +136,11 @@ export function BlocsRound({
           <button
             type="button"
             onClick={() => onSubmit(selected)}
-            className="rounded-xl px-5 py-2 text-sm font-bold text-white transition hover:opacity-90 cursor-pointer"
-            style={{ backgroundColor: 'var(--accent-primary)' }}
+            className="rounded-xl px-5 py-2 text-sm font-bold transition hover:opacity-90 cursor-pointer"
+            style={{
+              backgroundColor: 'var(--accent-primary)',
+              color: 'var(--on-accent)',
+            }}
           >
             {t.submit}
           </button>
@@ -155,8 +174,11 @@ export function BlocsRound({
           <button
             type="button"
             onClick={onViewDossier}
-            className="rounded-lg px-4 py-2 text-xs font-bold text-white transition hover:opacity-90 cursor-pointer shrink-0"
-            style={{ backgroundColor: 'var(--tile-green)' }}
+            className="rounded-lg px-4 py-2 text-xs font-bold transition hover:opacity-90 cursor-pointer shrink-0"
+            style={{
+              backgroundColor: 'var(--tile-green)',
+              color: 'var(--on-accent)',
+            }}
           >
             {t.viewDossier}
           </button>

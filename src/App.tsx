@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { COUNTRIES, COUNTRY_BY_CCA2 } from './data/polity';
 import { UI_TEXT } from './i18n/translations';
 import {
@@ -44,12 +44,19 @@ import { SilhouetteStage } from './components/SilhouetteStage';
 import { CountryAutocomplete } from './components/CountryAutocomplete';
 import { GuessBoard } from './components/GuessBoard';
 import { BonusSuite } from './components/BonusSuite';
-import {
-  GlossaryModal,
-  HelpModal,
-  SettingsModal,
-  StatsModal,
-} from './components/Modals';
+
+const HelpModal = lazy(() =>
+  import('./components/Modals').then((m) => ({ default: m.HelpModal })),
+);
+const GlossaryModal = lazy(() =>
+  import('./components/Modals').then((m) => ({ default: m.GlossaryModal })),
+);
+const StatsModal = lazy(() =>
+  import('./components/Modals').then((m) => ({ default: m.StatsModal })),
+);
+const SettingsModal = lazy(() =>
+  import('./components/Modals').then((m) => ({ default: m.SettingsModal })),
+);
 
 function createDailySession(rotate: boolean): GameSession {
   const dateKey = getLocalDateKey();
@@ -405,22 +412,24 @@ export default function App() {
         {t.footer}
       </footer>
 
-      {activeModal === 'help' && (
-        <HelpModal lang={lang} onClose={() => setActiveModal(null)} />
-      )}
-      {activeModal === 'glossary' && (
-        <GlossaryModal lang={lang} onClose={() => setActiveModal(null)} />
-      )}
-      {activeModal === 'stats' && (
-        <StatsModal stats={stats} lang={lang} onClose={() => setActiveModal(null)} />
-      )}
-      {activeModal === 'settings' && (
-        <SettingsModal
-          settings={settings}
-          onChange={setSettings}
-          onClose={() => setActiveModal(null)}
-        />
-      )}
+      <Suspense fallback={null}>
+        {activeModal === 'help' && (
+          <HelpModal lang={lang} onClose={() => setActiveModal(null)} />
+        )}
+        {activeModal === 'glossary' && (
+          <GlossaryModal lang={lang} onClose={() => setActiveModal(null)} />
+        )}
+        {activeModal === 'stats' && (
+          <StatsModal stats={stats} lang={lang} onClose={() => setActiveModal(null)} />
+        )}
+        {activeModal === 'settings' && (
+          <SettingsModal
+            settings={settings}
+            onChange={setSettings}
+            onClose={() => setActiveModal(null)}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

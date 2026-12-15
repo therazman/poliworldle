@@ -68,7 +68,7 @@ export interface GeoCountry {
   region: string;
   subregion: string;
   area: number;
-  silhouettePath: string;
+  silhouettePath?: string;
 }
 
 export interface PolityProfile {

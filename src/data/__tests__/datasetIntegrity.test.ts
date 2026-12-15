@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   ALL_POLITY_PROFILES,
@@ -23,6 +25,8 @@ import {
   TERRITORIAL_RO,
 } from '../../i18n/translations';
 
+const PUBLIC_DIR = path.resolve(process.cwd(), 'public');
+
 describe('195 Sovereign States Dataset Integrity', () => {
   it('contains exactly 195 unique sovereign states with 1:1 geo/polity parity', () => {
     expect(COUNTRIES).toHaveLength(195);
@@ -33,9 +37,16 @@ describe('195 Sovereign States Dataset Integrity', () => {
     expect(COUNTRY_BY_CCA2.size).toBe(195);
   });
 
-  it('has valid SVG silhouettes, coordinates, capitals, and borders for every state', () => {
+  it('has valid on-demand SVG silhouettes, 4x3 flags, coordinates, capitals, and borders for every state', () => {
     for (const c of COUNTRIES) {
-      expect(c.silhouettePath.length, `${c.cca2} missing silhouette`).toBeGreaterThan(20);
+      const silFile = path.join(PUBLIC_DIR, 'silhouettes', `${c.cca2}.json`);
+      expect(fs.existsSync(silFile), `${c.cca2} missing silhouette file`).toBe(true);
+      const silData = JSON.parse(fs.readFileSync(silFile, 'utf8')) as { d: string };
+      expect(silData.d.length, `${c.cca2} empty silhouette`).toBeGreaterThan(20);
+
+      const flagFile = path.join(PUBLIC_DIR, 'flags', `${c.cca2.toLowerCase()}.svg`);
+      expect(fs.existsSync(flagFile), `${c.cca2} missing flag SVG`).toBe(true);
+
       expect(c.latlng).toHaveLength(2);
       expect(Number.isFinite(c.latlng[0])).toBe(true);
       expect(Number.isFinite(c.latlng[1])).toBe(true);

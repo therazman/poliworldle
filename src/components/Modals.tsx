@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import {
   BLOC_METADATA,
@@ -30,27 +30,51 @@ interface ModalShellProps {
 }
 
 function ModalShell({ title, onClose, children }: ModalShellProps) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+
+    return () => {
+      if (dialog.open) {
+        dialog.close();
+      }
+      if (previouslyFocused && typeof previouslyFocused.focus === 'function') {
+        previouslyFocused.focus();
+      }
+    };
+  }, []);
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onClick={(e) => {
+        if (e.target === dialogRef.current) {
+          onClose();
+        }
+      }}
+      className="rh-dialog animate-reveal rounded-2xl shadow-2xl"
     >
-      <div
-        className="animate-reveal flex max-h-[86vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border shadow-2xl"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-subtle)',
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="flex max-h-[86vh] flex-col">
         <div
           className="flex items-center justify-between border-b px-5 py-3.5"
           style={{ borderColor: 'var(--border-subtle)' }}
         >
-          <h2 className="font-serif-editorial text-xl font-bold">{title}</h2>
+          <h2 id={titleId} className="font-serif-editorial text-xl font-bold">
+            {title}
+          </h2>
           <button
             type="button"
             onClick={onClose}
@@ -58,12 +82,12 @@ function ModalShell({ title, onClose, children }: ModalShellProps) {
             className="rounded-lg p-1.5 transition hover:opacity-75 cursor-pointer"
             style={{ color: 'var(--text-secondary)' }}
           >
-            <X className="h-5 w-5" />
+            <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
         <div className="overflow-y-auto p-5">{children}</div>
       </div>
-    </div>
+    </dialog>
   );
 }
 
@@ -135,7 +159,7 @@ export function GlossaryModal({ lang, onClose }: { lang: Language; onClose: () =
               style={{
                 backgroundColor: section === tab.id ? 'var(--accent-primary)' : 'var(--bg-muted)',
                 borderColor: section === tab.id ? 'var(--accent-primary)' : 'var(--border-subtle)',
-                color: section === tab.id ? '#ffffff' : 'var(--text-primary)',
+                color: section === tab.id ? 'var(--on-accent)' : 'var(--text-primary)',
               }}
             >
               {tab.label}
