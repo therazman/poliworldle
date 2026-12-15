@@ -42,14 +42,14 @@ export function BlocsRound({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-baseline justify-between gap-2">
         <div>
-          <h3 className="font-serif-editorial text-xl font-bold">{t.titleBlocs}</h3>
-          <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+          <h3 className="font-serif-editorial rh-text-heading font-bold">{t.titleBlocs}</h3>
+          <p className="rh-text-sm mt-0.5" style={{ color: 'var(--text-secondary)' }}>
             {t.blocsHint}
           </p>
         </div>
-        <span className="font-mono-data text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+        <span className="rh-text-sm rh-tabular shrink-0 font-medium" style={{ color: 'var(--text-muted)' }}>
           6 / 6
         </span>
       </div>
@@ -86,7 +86,7 @@ export function BlocsRound({
           return (
             <div
               key={bloc}
-              className="flex min-w-0 items-center justify-between gap-1 overflow-hidden rounded-xl border pr-1 transition"
+              className="flex min-w-0 items-center justify-between gap-1 overflow-hidden rounded-[4px] border pr-1 transition-[background-color,border-color,opacity] duration-[160ms]"
               style={{
                 borderColor,
                 backgroundColor: bgColor,
@@ -99,7 +99,7 @@ export function BlocsRound({
                 className="flex min-w-0 flex-1 items-center justify-between gap-1 px-2.5 py-2.5 text-left cursor-pointer disabled:cursor-default"
                 style={{ opacity: dimmed ? 0.5 : 1 }}
               >
-                <span className="truncate text-xs font-bold">{meta.name}</span>
+                <span className="truncate rh-text-sm font-semibold">{meta.name}</span>
                 {tag === 'hit' && (
                   <Check
                     className="h-3.5 w-3.5 shrink-0"
@@ -130,31 +130,27 @@ export function BlocsRound({
 
       {!submitted ? (
         <div className="flex items-center justify-between gap-3">
-          <span className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
+          <span className="rh-text-sm rh-tabular font-medium" style={{ color: 'var(--text-secondary)' }}>
             {selected.length === 0 ? t.noneSelected : t.selectedCount(selected.length)}
           </span>
           <button
             type="button"
             onClick={() => onSubmit(selected)}
-            className="rounded-xl px-5 py-2 text-sm font-bold transition hover:opacity-90 cursor-pointer"
-            style={{
-              backgroundColor: 'var(--accent-primary)',
-              color: 'var(--on-accent)',
-            }}
+            className="rh-btn-primary px-5 py-2"
           >
             {t.submit}
           </button>
         </div>
       ) : (
         <div
-          className="animate-reveal flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5"
+          className="animate-reveal flex flex-wrap items-center justify-between gap-3 border-l-2 rounded-r-[4px] p-3.5"
           style={{
             backgroundColor: 'var(--bg-muted)',
-            borderColor: 'var(--border-subtle)',
+            borderLeftColor: answer?.exactMatch ? 'var(--tile-green)' : 'var(--accent-primary)',
           }}
         >
-          <div className="text-xs space-y-0.5">
-            <p className="font-bold">
+          <div className="space-y-1 max-w-[65ch]">
+            <p className="rh-text-body rh-tabular font-semibold">
               {answer?.exactMatch
                 ? t.exactMatch
                 : country.blocs.length === 0
@@ -166,7 +162,7 @@ export function BlocsRound({
                     )}
             </p>
             {country.blocs.length > 0 && (
-              <p style={{ color: 'var(--text-secondary)' }}>
+              <p className="rh-text-sm" style={{ color: 'var(--text-secondary)' }}>
                 {country.blocs.map((b) => getBlocLabel(b, lang).name).join(' · ')}
               </p>
             )}
@@ -174,11 +170,7 @@ export function BlocsRound({
           <button
             type="button"
             onClick={onViewDossier}
-            className="rounded-lg px-4 py-2 text-xs font-bold transition hover:opacity-90 cursor-pointer shrink-0"
-            style={{
-              backgroundColor: 'var(--tile-green)',
-              color: 'var(--on-accent)',
-            }}
+            className="rh-btn-primary px-4 py-2 shrink-0"
           >
             {t.viewDossier}
           </button>

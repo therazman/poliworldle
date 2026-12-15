@@ -60,50 +60,38 @@ export function CountryDossier({
   };
 
   return (
-    <div className="animate-reveal space-y-4">
-      {/* Celebratory Finale Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
-            style={{
-              backgroundColor: 'color-mix(in srgb, var(--accent-gold) 16%, var(--bg-surface))',
-              borderColor: 'color-mix(in srgb, var(--accent-gold) 45%, transparent)',
-              color: 'var(--accent-gold)',
-            }}
+    <div className="animate-reveal space-y-5">
+      {/* Finale Header */}
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <div>
+          <h3 className="font-serif-editorial rh-text-heading font-bold">
+            {t.dossierTitle} — {countryName}
+          </h3>
+          <p
+            className="mt-0.5 inline-flex items-center gap-1.5 rh-text-sm rh-tabular font-semibold"
+            style={{ color: 'var(--success)' }}
           >
-            <Award className="h-5 w-5" />
-          </div>
-          <div>
-            <h3 className="font-serif-editorial text-xl font-bold leading-tight">
-              {t.dossierTitle} — {countryName}
-            </h3>
-            <span
-              className="font-mono-data inline-block text-xs font-bold"
-              style={{ color: 'var(--success)' }}
-            >
-              {t.dossierCompleteBadge(poliSciScore, 6)}
-            </span>
-          </div>
+            <Award className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{t.dossierCompleteBadge(poliSciScore, 6)}</span>
+          </p>
         </div>
 
         <button
           type="button"
           onClick={onReviewRounds}
-          className="inline-flex items-center gap-1 rounded-lg border px-2.5 py-1.5 text-xs font-bold transition hover:opacity-85 cursor-pointer"
-          style={{
-            backgroundColor: 'var(--bg-muted)',
-            borderColor: 'var(--border-subtle)',
-            color: 'var(--text-secondary)',
-          }}
+          className="inline-flex items-center gap-1 rh-text-sm font-medium transition-opacity duration-[160ms] hover:opacity-75 cursor-pointer"
+          style={{ color: 'var(--text-secondary)' }}
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           {t.dossierReviewRounds.replace('← ', '')}
         </button>
       </div>
 
-      {/* Full Comparative Politics Profile */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      {/* Comparative Politics 2-Column Hairline Ledger */}
+      <dl
+        className="grid grid-cols-1 sm:grid-cols-2 border-t"
+        style={{ borderColor: 'var(--border-subtle)' }}
+      >
         <DossierField
           label={t.titleForm}
           value={getFormOption(country.formOfState, lang).label}
@@ -118,7 +106,7 @@ export function CountryDossier({
         <DossierField
           label={t.titleRegime}
           value={regimeOpt.label}
-          badgeClass={regimeRaw.badgeBg}
+          swatchColor={regimeRaw.colorVar}
         />
 
         <DossierField
@@ -140,36 +128,33 @@ export function CountryDossier({
               : t.noneTrackedBlocs
           }
         />
-      </div>
+      </dl>
 
       {/* Scholarly Field Note */}
       <div
-        className="rounded-xl border p-3.5 text-xs leading-relaxed"
+        className="border-l-2 pl-4 py-1"
         style={{
-          backgroundColor: 'var(--bg-canvas)',
-          borderColor: 'var(--border-subtle)',
+          borderLeftColor: 'var(--accent-gold)',
           color: 'var(--text-secondary)',
         }}
       >
-        <span
-          className="mb-1 block text-[10px] font-extrabold uppercase tracking-wider"
+        <h4
+          className="mb-1 rh-text-sm font-semibold"
           style={{ color: 'var(--accent-gold)' }}
         >
           {t.fieldNoteTitle}
-        </span>
-        {localizedText.poliSciNote}
+        </h4>
+        <p className="max-w-[65ch] rh-text-body leading-relaxed">
+          {localizedText.poliSciNote}
+        </p>
       </div>
 
-      {/* Closure CTAs */}
+      {/* Closure CTAs (1 Primary CTA + 1 Secondary CTA) */}
       <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
         <button
           type="button"
           onClick={handleShare}
-          className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold shadow-xs transition hover:opacity-90 cursor-pointer"
-          style={{
-            backgroundColor: 'var(--tile-green)',
-            color: 'var(--on-accent)',
-          }}
+          className="rh-btn-primary px-4 py-2.5"
         >
           {copied ? <Check className="h-4 w-4" aria-hidden="true" /> : <Share2 className="h-4 w-4" aria-hidden="true" />}
           {copied ? t.copiedResults : t.shareResults}
@@ -178,11 +163,7 @@ export function CountryDossier({
         <button
           type="button"
           onClick={onPlayPractice}
-          className="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold shadow-xs transition hover:opacity-90 cursor-pointer"
-          style={{
-            backgroundColor: 'var(--accent-primary)',
-            color: 'var(--on-accent)',
-          }}
+          className="rh-btn-secondary px-4 py-2.5"
         >
           <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
           {session.mode === 'daily' ? t.playPractice : t.nextPractice}
@@ -196,41 +177,43 @@ function DossierField({
   label,
   value,
   subValue,
-  badgeClass,
+  swatchColor,
 }: {
   label: string;
   value: string;
   subValue?: string;
-  badgeClass?: string;
+  swatchColor?: string;
 }) {
   return (
     <div
-      className="rounded-xl border p-3"
-      style={{
-        backgroundColor: 'var(--bg-canvas)',
-        borderColor: 'var(--border-subtle)',
-      }}
+      className="border-b py-3 sm:odd:pr-4 sm:even:pl-4 sm:even:border-l"
+      style={{ borderColor: 'var(--border-subtle)' }}
     >
-      <div
-        className="text-[10px] font-extrabold uppercase tracking-wider"
+      <dt
+        className="rh-text-sm font-medium"
         style={{ color: 'var(--text-muted)' }}
       >
         {label}
-      </div>
-      <div className="mt-1 space-y-1">
-        {badgeClass ? (
-          <span className={`inline-block rounded-md border px-2 py-0.5 text-xs font-bold ${badgeClass}`}>
-            {value}
-          </span>
+      </dt>
+      <dd className="mt-1 space-y-0.5">
+        {swatchColor ? (
+          <p className="inline-flex items-center gap-2 rh-text-body font-semibold leading-snug">
+            <span
+              className="h-2.5 w-2.5 shrink-0 rounded-[2px]"
+              style={{ backgroundColor: swatchColor }}
+              aria-hidden="true"
+            />
+            <span>{value}</span>
+          </p>
         ) : (
-          <p className="text-sm font-bold leading-snug">{value}</p>
+          <p className="rh-text-body font-semibold leading-snug">{value}</p>
         )}
         {subValue && (
-          <p className="text-[11px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
+          <p className="rh-text-sm leading-snug" style={{ color: 'var(--text-secondary)' }}>
             {subValue}
           </p>
         )}
-      </div>
+      </dd>
     </div>
   );
 }

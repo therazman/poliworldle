@@ -403,13 +403,15 @@ export default function App() {
       </main>
 
       <footer
-        className="mt-8 border-t py-4 text-center text-[11px]"
+        className="mt-8 border-t py-5"
         style={{
           borderColor: 'var(--border-subtle)',
           color: 'var(--text-muted)',
         }}
       >
-        {t.footer}
+        <div className="mx-auto max-w-2xl px-4 text-center rh-text-sm">
+          {t.footer}
+        </div>
       </footer>
 
       <Suspense fallback={null}>

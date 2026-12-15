@@ -70,10 +70,10 @@ export function InfoTooltip({ label, text }: InfoTooltipProps) {
         }}
         onFocus={() => setHovered(true)}
         onBlur={() => setHovered(false)}
-        className="flex h-6 w-6 items-center justify-center rounded-md opacity-70 transition hover:opacity-100 focus:opacity-100 cursor-pointer"
+        className="flex h-6 w-6 items-center justify-center rounded-[4px] opacity-75 transition-opacity duration-[160ms] hover:opacity-100 focus:opacity-100 cursor-pointer"
         style={{ color: 'var(--text-secondary)' }}
       >
-        <Info className="h-3.5 w-3.5" />
+        <Info className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
 
       {open &&
@@ -81,7 +81,7 @@ export function InfoTooltip({ label, text }: InfoTooltipProps) {
         createPortal(
           <div
             role="tooltip"
-            className="pointer-events-none fixed z-[9999] w-[248px] rounded-xl border p-3 text-left text-[11px] leading-relaxed shadow-2xl"
+            className="pointer-events-none fixed z-[9999] w-[256px] rounded-[4px] border p-3 text-left rh-text-sm leading-relaxed shadow-xl"
             style={{
               top: coords.top,
               left: coords.left,
@@ -91,7 +91,7 @@ export function InfoTooltip({ label, text }: InfoTooltipProps) {
               color: 'var(--text-primary)',
             }}
           >
-            <span className="mb-0.5 block font-bold">{label}</span>
+            <span className="mb-0.5 block font-semibold">{label}</span>
             <span style={{ color: 'var(--text-secondary)' }}>{text}</span>
           </div>,
           document.body,

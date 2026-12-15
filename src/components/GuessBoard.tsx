@@ -15,19 +15,23 @@ export function GuessBoard({ guesses, unit, lang }: GuessBoardProps) {
   const slots = Array.from({ length: 6 }, (_, i) => guesses[i] ?? null);
 
   return (
-    <div className="space-y-2" aria-label="Guess History">
+    <div
+      className="border-t"
+      style={{ borderColor: 'var(--border-subtle)' }}
+      aria-label="Guess history"
+    >
       {slots.map((entry, idx) => {
         if (!entry) {
           return (
             <div
               key={`empty-${idx}`}
-              className="flex h-11 items-center justify-between rounded-xl border border-dashed px-4 text-xs"
+              className="flex h-11 items-center justify-between border-b px-3 rh-text-sm"
               style={{
                 borderColor: 'var(--border-subtle)',
                 color: 'var(--text-muted)',
               }}
             >
-              <span className="font-mono-data opacity-75">{t.guessSlot(idx + 1)}</span>
+              <span className="rh-tabular opacity-75">{t.guessSlot(idx + 1)}</span>
             </div>
           );
         }
@@ -41,43 +45,43 @@ export function GuessBoard({ guesses, unit, lang }: GuessBoardProps) {
         return (
           <div
             key={entry.cca2}
-            className="animate-reveal grid grid-cols-[1fr_auto_auto_auto] items-center gap-2 sm:gap-3 rounded-xl border px-3 py-2.5 shadow-2xs"
+            className={`animate-reveal grid grid-cols-[1fr_auto_auto_auto] items-center gap-2.5 sm:gap-4 border-b px-3 py-2.5 ${
+              entry.isCorrect ? 'border-l-2' : ''
+            }`}
             style={{
               backgroundColor: entry.isCorrect
-                ? 'color-mix(in srgb, var(--tile-green) 12%, var(--bg-surface))'
+                ? 'color-mix(in srgb, var(--tile-green) 11%, var(--bg-surface))'
                 : 'var(--bg-surface)',
-              borderColor: entry.isCorrect ? 'var(--tile-green)' : 'var(--border-subtle)',
+              borderBottomColor: 'var(--border-subtle)',
+              borderLeftColor: entry.isCorrect ? 'var(--tile-green)' : undefined,
             }}
           >
             <div className="flex min-w-0 items-center gap-2.5">
               <CountryFlag cca2={entry.cca2} className="h-4 shrink-0" />
-              <span className="truncate text-sm font-bold">{displayName}</span>
+              <span className="truncate rh-text-body font-medium">{displayName}</span>
             </div>
 
             <span
-              className="font-mono-data rounded-md px-2 py-0.5 text-xs font-semibold"
-              style={{
-                backgroundColor: 'var(--bg-muted)',
-                color: 'var(--text-primary)',
-              }}
+              className="rh-text-sm rh-tabular font-medium"
+              style={{ color: 'var(--text-secondary)' }}
             >
               {formatDistance(entry.distanceKm, unit)}
             </span>
 
             <span
-              className="flex h-7 w-7 items-center justify-center rounded-md text-sm"
-              style={{ backgroundColor: 'var(--bg-muted)' }}
+              className="flex h-6 w-6 items-center justify-center rh-text-sm"
+              style={{ color: 'var(--text-primary)' }}
               title={entry.isCorrect ? t.correct : entry.direction}
             >
               {entry.isCorrect ? '🎯' : DIRECTION_ARROWS[entry.direction]}
             </span>
 
             <div className="flex items-center gap-2">
-              <div className="hidden xs:flex sm:flex items-center gap-0.5">
+              <div className="hidden sm:flex items-center gap-0.5" aria-hidden="true">
                 {squares.map((sq, sIdx) => (
                   <span
                     key={sIdx}
-                    className="h-3.5 w-3.5 rounded-[3px]"
+                    className="h-3.5 w-3.5 rounded-[2px]"
                     style={{
                       backgroundColor:
                         sq === 'green'
@@ -89,7 +93,7 @@ export function GuessBoard({ guesses, unit, lang }: GuessBoardProps) {
                   />
                 ))}
               </div>
-              <span className="font-mono-data w-10 text-right text-xs font-bold">
+              <span className="rh-text-sm rh-tabular w-11 text-right font-semibold">
                 {entry.proximity}%
               </span>
             </div>

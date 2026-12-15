@@ -25,9 +25,9 @@ export function SystemOfGovRound({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="font-serif-editorial text-xl font-bold">{t.titleSystem}</h3>
-        <span className="font-mono-data text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+      <div className="flex items-baseline justify-between gap-2">
+        <h3 className="font-serif-editorial rh-text-heading font-bold">{t.titleSystem}</h3>
+        <span className="rh-text-sm rh-tabular font-medium" style={{ color: 'var(--text-muted)' }}>
           2 / 6
         </span>
       </div>
@@ -54,7 +54,7 @@ export function SystemOfGovRound({
           return (
             <div
               key={rawOpt.id}
-              className="flex items-center justify-between gap-1 rounded-xl border pr-2 transition hover:shadow-xs"
+              className="flex min-w-0 items-center justify-between gap-1 rounded-[4px] border pr-2 transition-[background-color,border-color,opacity] duration-[160ms]"
               style={{
                 borderColor: borderStyle,
                 backgroundColor: bgStyle,
@@ -64,15 +64,15 @@ export function SystemOfGovRound({
                 type="button"
                 disabled={answered}
                 onClick={() => onAnswer(rawOpt.id)}
-                className="flex flex-1 items-center justify-between gap-2 px-3.5 py-3 text-left disabled:cursor-default cursor-pointer"
+                className="flex min-w-0 flex-1 items-center justify-between gap-2 px-3.5 py-2.5 text-left disabled:cursor-default cursor-pointer"
                 style={{ opacity: dimmed ? 0.5 : 1 }}
               >
-                <span className="text-sm font-bold">{opt.label}</span>
+                <span className="rh-text-body font-medium">{opt.label}</span>
                 {answered && isCorrectOption && (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: 'var(--success)' }} aria-hidden="true" />
                 )}
                 {answered && isSelected && !isCorrectOption && (
-                  <XCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                  <XCircle className="h-4 w-4 shrink-0" style={{ color: 'var(--danger)' }} aria-hidden="true" />
                 )}
               </button>
               <InfoTooltip label={opt.label} text={opt.description} />
@@ -83,23 +83,24 @@ export function SystemOfGovRound({
 
       {answered && (
         <div
-          className="animate-reveal flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5"
+          className="animate-reveal flex flex-wrap items-center justify-between gap-3 border-l-2 rounded-r-[4px] p-3.5"
           style={{
             backgroundColor: 'var(--bg-muted)',
-            borderColor: 'var(--border-subtle)',
+            borderLeftColor: answer?.correct ? 'var(--tile-green)' : 'var(--accent-primary)',
           }}
         >
-          <div className="space-y-0.5 text-xs flex-1 min-w-[200px]">
-            <p className="font-bold">
+          <div className="space-y-1 flex-1 min-w-[200px] max-w-[65ch]">
+            <p className="rh-text-body font-semibold">
               {answer?.correct ? t.correct : `${t.answerPrefix} ${correctMeta.label}`}
             </p>
-            <p style={{ color: 'var(--text-secondary)' }}>{correctMeta.description}</p>
+            <p className="rh-text-sm" style={{ color: 'var(--text-secondary)' }}>
+              {correctMeta.description}
+            </p>
           </div>
           <button
             type="button"
             onClick={onNext}
-            className="rounded-lg px-4 py-2 text-xs font-bold text-white transition hover:opacity-90 cursor-pointer shrink-0"
-            style={{ backgroundColor: 'var(--accent-primary)' }}
+            className="rh-btn-primary px-4 py-2 shrink-0"
           >
             {t.next}
           </button>

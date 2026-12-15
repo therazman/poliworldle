@@ -27,9 +27,9 @@ export function RegimeTypeRound({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <h3 className="font-serif-editorial text-xl font-bold">{t.titleRegime}</h3>
-        <span className="font-mono-data text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+      <div className="flex items-baseline justify-between gap-2">
+        <h3 className="font-serif-editorial rh-text-heading font-bold">{t.titleRegime}</h3>
+        <span className="rh-text-sm rh-tabular font-medium" style={{ color: 'var(--text-muted)' }}>
           3 / 6
         </span>
       </div>
@@ -56,7 +56,7 @@ export function RegimeTypeRound({
           return (
             <div
               key={rawOpt.id}
-              className="flex items-center justify-between gap-1 rounded-xl border pr-2 transition hover:shadow-xs"
+              className="flex min-w-0 items-center justify-between gap-1 rounded-[4px] border pr-2 transition-[background-color,border-color,opacity] duration-[160ms]"
               style={{
                 borderColor: borderStyle,
                 backgroundColor: bgStyle,
@@ -66,18 +66,22 @@ export function RegimeTypeRound({
                 type="button"
                 disabled={answered}
                 onClick={() => onAnswer(rawOpt.id)}
-                className="flex flex-1 items-center justify-between gap-3 px-3.5 py-3 text-left disabled:cursor-default cursor-pointer"
+                className="flex min-w-0 flex-1 items-center justify-between gap-3 px-3.5 py-2.5 text-left disabled:cursor-default cursor-pointer"
                 style={{ opacity: dimmed ? 0.5 : 1 }}
               >
                 <span className="flex items-center gap-2.5">
-                  <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${rawOpt.colorClass}`} />
-                  <span className="text-sm font-bold">{opt.label}</span>
+                  <span
+                    className="h-2.5 w-2.5 shrink-0 rounded-[2px]"
+                    style={{ backgroundColor: rawOpt.colorVar }}
+                    aria-hidden="true"
+                  />
+                  <span className="rh-text-body font-medium">{opt.label}</span>
                 </span>
                 {answered && isCorrectOption && (
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <CheckCircle2 className="h-4 w-4 shrink-0" style={{ color: 'var(--success)' }} aria-hidden="true" />
                 )}
                 {answered && isSelected && !isCorrectOption && (
-                  <XCircle className="h-4 w-4 shrink-0 text-rose-600 dark:text-rose-400" />
+                  <XCircle className="h-4 w-4 shrink-0" style={{ color: 'var(--danger)' }} aria-hidden="true" />
                 )}
               </button>
               <InfoTooltip label={opt.label} text={opt.description} />
@@ -88,16 +92,16 @@ export function RegimeTypeRound({
 
       {answered && (
         <div
-          className="animate-reveal space-y-3 rounded-xl border p-4"
+          className="animate-reveal space-y-3 border-l-2 rounded-r-[4px] p-4"
           style={{
             backgroundColor: 'var(--bg-muted)',
-            borderColor: 'var(--border-subtle)',
+            borderLeftColor: answer?.correct ? 'var(--tile-green)' : 'var(--accent-primary)',
           }}
         >
           <div>
             <div
-              className="mb-1.5 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider"
-              style={{ color: 'var(--text-muted)' }}
+              className="mb-1.5 flex items-center justify-between rh-text-sm font-semibold"
+              style={{ color: 'var(--text-secondary)' }}
             >
               <span>{t.democratic}</span>
               <span>{t.totalitarian}</span>
@@ -109,14 +113,15 @@ export function RegimeTypeRound({
                 return (
                   <div key={tier.id} className="space-y-1 text-center">
                     <div
-                      className={`h-2.5 rounded-full transition-all ${tier.colorClass} ${
+                      className={`h-2.5 rounded-[2px] transition-opacity duration-[160ms] ${
                         active
                           ? 'ring-2 ring-offset-2 ring-offset-[var(--bg-muted)] ring-[var(--text-primary)] opacity-100'
-                          : 'opacity-25'
+                          : 'opacity-30'
                       }`}
+                      style={{ backgroundColor: tier.colorVar }}
                     />
                     <span
-                      className="block truncate text-[10px] font-semibold"
+                      className="block truncate rh-text-sm font-medium"
                       style={{
                         color: active ? 'var(--text-primary)' : 'var(--text-muted)',
                       }}
@@ -130,7 +135,7 @@ export function RegimeTypeRound({
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-            <p className="text-xs leading-relaxed flex-1 min-w-[200px]" style={{ color: 'var(--text-secondary)' }}>
+            <p className="rh-text-sm leading-relaxed flex-1 min-w-[200px] max-w-[65ch]" style={{ color: 'var(--text-secondary)' }}>
               <strong style={{ color: 'var(--text-primary)' }}>
                 {answer?.correct ? t.correct : `${correctOpt.label}.`}
               </strong>{' '}
@@ -139,8 +144,7 @@ export function RegimeTypeRound({
             <button
               type="button"
               onClick={onNext}
-              className="rounded-lg px-4 py-2 text-xs font-bold text-white transition hover:opacity-90 cursor-pointer shrink-0"
-              style={{ backgroundColor: 'var(--accent-primary)' }}
+              className="rh-btn-primary px-4 py-2 shrink-0"
             >
               {t.next}
             </button>

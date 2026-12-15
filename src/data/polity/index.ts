@@ -96,8 +96,7 @@ export const FORM_OF_STATE_OPTIONS: OptionMeta<FormOfState>[] = [
 
 export const REGIME_TYPE_OPTIONS: (OptionMeta<RegimeType> & {
   tierIndex: number;
-  colorClass: string;
-  badgeBg: string;
+  colorVar: string;
 })[] = [
   {
     id: 'full_democracy',
@@ -105,8 +104,7 @@ export const REGIME_TYPE_OPTIONS: (OptionMeta<RegimeType> & {
     shortLabel: 'Full Democracy',
     description: 'Free and fair elections, robust checks & balances, independent judiciary, and protected civil liberties.',
     tierIndex: 0,
-    colorClass: 'bg-emerald-600',
-    badgeBg: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+    colorVar: 'var(--regime-full)',
   },
   {
     id: 'flawed_democracy',
@@ -114,8 +112,7 @@ export const REGIME_TYPE_OPTIONS: (OptionMeta<RegimeType> & {
     shortLabel: 'Flawed Democracy',
     description: 'Competitive, broadly free elections paired with governance weaknesses, polarization, or uneven media/institutional checks.',
     tierIndex: 1,
-    colorClass: 'bg-teal-500',
-    badgeBg: 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/30',
+    colorVar: 'var(--regime-flawed)',
   },
   {
     id: 'hybrid',
@@ -123,8 +120,7 @@ export const REGIME_TYPE_OPTIONS: (OptionMeta<RegimeType> & {
     shortLabel: 'Hybrid Regime',
     description: 'Electoral competition exists alongside substantial irregularities, weak rule of law, or executive tilt ("competitive authoritarianism").',
     tierIndex: 2,
-    colorClass: 'bg-amber-500',
-    badgeBg: 'bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30',
+    colorVar: 'var(--regime-hybrid)',
   },
   {
     id: 'authoritarian',
@@ -132,8 +128,7 @@ export const REGIME_TYPE_OPTIONS: (OptionMeta<RegimeType> & {
     shortLabel: 'Authoritarian',
     description: 'Political pluralism is absent or heavily restricted; elections (if held) are neither free nor fair, with limited civil liberties.',
     tierIndex: 3,
-    colorClass: 'bg-orange-600',
-    badgeBg: 'bg-orange-500/15 text-orange-800 dark:text-orange-300 border-orange-500/30',
+    colorVar: 'var(--regime-authoritarian)',
   },
   {
     id: 'totalitarian',
@@ -141,8 +136,7 @@ export const REGIME_TYPE_OPTIONS: (OptionMeta<RegimeType> & {
     shortLabel: 'Totalitarian',
     description: 'Linz–Stepan extreme: totalizing official ideology, pervasive surveillance, zero autonomous civil society, and absolute state monopoly.',
     tierIndex: 4,
-    colorClass: 'bg-rose-700',
-    badgeBg: 'bg-rose-500/15 text-rose-800 dark:text-rose-300 border-rose-500/30',
+    colorVar: 'var(--regime-totalitarian)',
   },
 ];
 

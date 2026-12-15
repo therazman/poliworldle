@@ -100,8 +100,9 @@ export function CountryAutocomplete({
       <div className="flex gap-2">
         <div className="relative flex-1">
           <Search
-            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2"
+            className="pointer-events-none absolute top-1/2 left-3 sm:left-3.5 h-4 w-4 -translate-y-1/2"
             style={{ color: 'var(--text-muted)' }}
+            aria-hidden="true"
           />
           <input
             ref={inputRef}
@@ -118,7 +119,7 @@ export function CountryAutocomplete({
             onKeyDown={handleKeyDown}
             placeholder={t.guessPlaceholder}
             autoComplete="off"
-            className="w-full rounded-xl border py-3 pr-4 pl-10 text-sm font-medium outline-none transition focus:ring-2"
+            className="w-full rounded-[4px] border py-2.5 pr-2.5 pl-9 sm:pr-4 sm:pl-10 rh-text-body font-medium outline-none transition-[border-color,box-shadow] duration-[160ms] focus:ring-2"
             style={{
               backgroundColor: 'var(--bg-surface)',
               borderColor: 'var(--border-strong)',
@@ -129,11 +130,7 @@ export function CountryAutocomplete({
         <button
           type="submit"
           disabled={disabled || suggestions.length === 0}
-          className="inline-flex items-center gap-1.5 rounded-xl px-5 py-3 text-sm font-bold shadow-xs transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-          style={{
-            backgroundColor: 'var(--accent-primary)',
-            color: 'var(--on-accent)',
-          }}
+          className="rh-btn-primary px-4 sm:px-5 py-2.5 shrink-0"
         >
           <Send className="h-4 w-4" aria-hidden="true" />
           {t.guessBtn}
@@ -143,7 +140,7 @@ export function CountryAutocomplete({
       {open && suggestions.length > 0 && (
         <ul
           role="listbox"
-          className="absolute right-0 left-0 z-40 mt-1.5 max-h-64 overflow-y-auto rounded-xl border p-1 shadow-lg"
+          className="absolute right-0 left-0 z-40 mt-1.5 max-h-64 overflow-y-auto rounded-[4px] border p-1 shadow-lg"
           style={{
             backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-subtle)',
@@ -160,17 +157,17 @@ export function CountryAutocomplete({
                     handleChoose(c);
                   }}
                   onMouseEnter={() => setActiveIndex(idx)}
-                  className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm transition cursor-pointer"
+                  className="flex w-full items-center justify-between rounded-[2px] px-3 py-2 text-left rh-text-body transition-[background-color] duration-[160ms] cursor-pointer"
                   style={{
                     backgroundColor: isActive ? 'var(--bg-muted)' : 'transparent',
                     color: 'var(--text-primary)',
                   }}
                 >
-                  <span className="flex items-center gap-2.5 font-semibold">
+                  <span className="flex items-center gap-2.5 font-medium">
                     <CountryFlag cca2={c.cca2} className="h-4 shrink-0" />
                     {displayName}
                   </span>
-                  <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                  <span className="rh-text-sm" style={{ color: 'var(--text-muted)' }}>
                     {localizeRegion(c.region, lang)}
                   </span>
                 </button>

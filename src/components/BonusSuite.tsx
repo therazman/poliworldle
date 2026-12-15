@@ -144,6 +144,13 @@ export function BonusSuite({
   };
 
   useEffect(() => {
+    tabRefs.current[clampedIndex]?.scrollIntoView({
+      block: 'nearest',
+      inline: 'nearest',
+    });
+  }, [clampedIndex]);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName;
@@ -160,136 +167,111 @@ export function BonusSuite({
   const poliSciScore = computePoliSciScore(bonus);
 
   return (
-    <section
-      className="animate-reveal rounded-2xl border shadow-sm"
-      style={{
-        backgroundColor: 'var(--bg-surface)',
-        borderColor: 'var(--border-subtle)',
-      }}
-    >
-      {/* Worldle-style Arrow Navigation + Compact Section Pills */}
-      <div
-        className="rounded-t-2xl border-b px-2.5 py-2.5"
-        style={{
-          backgroundColor: 'var(--bg-muted)',
-          borderColor: 'var(--border-subtle)',
-        }}
-      >
-        <div className="flex items-center justify-between gap-1.5">
-          <button
-            type="button"
-            onClick={goPrev}
-            disabled={!canGoPrev}
-            aria-label={t.prevSection}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-          </button>
+    <section className="animate-reveal pt-2">
+      <div className="rh-double-rule mb-3" aria-hidden="true" />
 
-          <div
-            className="flex flex-1 flex-wrap items-center justify-center gap-1"
-            role="tablist"
-            aria-label="Political Science Sections"
-          >
-            {tabs.map((tab, idx) => {
-              const Icon = tab.icon;
-              const isActive = idx === clampedIndex;
-              const isDossier = tab.id === 'dossier';
-              const status = isDossier ? 'pending' : getTabStatus(tab.id as BonusTabId, bonus);
+      {/* Arrow Navigation + Hairline Underline Tabs */}
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={goPrev}
+          disabled={!canGoPrev}
+          aria-label={t.prevSection}
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border transition-[background-color,opacity] duration-[160ms] hover:bg-[var(--bg-muted)] disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-subtle)',
+            color: 'var(--text-primary)',
+          }}
+        >
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+        </button>
 
-              return (
-                <button
-                  key={tab.id}
-                  ref={(el) => {
-                    tabRefs.current[idx] = el;
-                  }}
-                  id={`bonus-tab-${tab.id}`}
-                  role="tab"
-                  aria-selected={isActive}
-                  aria-controls={`bonus-panel-${tab.id}`}
-                  aria-label={tab.label}
-                  tabIndex={isActive ? 0 : -1}
-                  title={tab.label}
-                  type="button"
-                  onClick={() => setActiveIndex(idx)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'ArrowLeft') {
-                      e.preventDefault();
-                      focusTab((idx - 1 + tabs.length) % tabs.length);
-                    } else if (e.key === 'ArrowRight') {
-                      e.preventDefault();
-                      focusTab((idx + 1) % tabs.length);
-                    } else if (e.key === 'Home') {
-                      e.preventDefault();
-                      focusTab(0);
-                    } else if (e.key === 'End') {
-                      e.preventDefault();
-                      focusTab(tabs.length - 1);
-                    }
-                  }}
-                  className="inline-flex items-center gap-1 rounded-lg border px-2 py-1.5 text-xs font-bold transition cursor-pointer"
-                  style={{
-                    backgroundColor: isActive
-                      ? isDossier
-                        ? 'var(--tile-green)'
-                        : 'var(--accent-primary)'
-                      : 'var(--bg-surface)',
-                    borderColor: isActive
-                      ? isDossier
-                        ? 'var(--tile-green)'
-                        : 'var(--accent-primary)'
-                      : 'var(--border-subtle)',
-                    color: isActive ? 'var(--on-accent)' : 'var(--text-primary)',
-                  }}
-                >
-                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="sr-only sm:not-sr-only">{tab.label}</span>
-                  {status === 'correct' && (
-                    <Check
-                      className="h-3.5 w-3.5"
-                      style={{ color: isActive ? 'var(--on-accent)' : 'var(--success)' }}
-                      aria-hidden="true"
-                    />
-                  )}
-                  {status === 'partial' && (
-                    <span
-                      className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: 'var(--tile-yellow)' }}
-                      aria-hidden="true"
-                    />
-                  )}
-                  {status === 'wrong' && (
-                    <X
-                      className="h-3.5 w-3.5"
-                      style={{ color: isActive ? 'var(--on-accent)' : 'var(--danger)' }}
-                      aria-hidden="true"
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </div>
+        <div
+          className="rh-tabs flex-1 min-w-0 justify-around sm:justify-between"
+          role="tablist"
+          aria-label="Political science sections"
+        >
+          {tabs.map((tab, idx) => {
+            const Icon = tab.icon;
+            const isActive = idx === clampedIndex;
+            const isDossier = tab.id === 'dossier';
+            const status = isDossier ? 'pending' : getTabStatus(tab.id as BonusTabId, bonus);
 
-          <button
-            type="button"
-            onClick={goNext}
-            disabled={!canGoNext}
-            aria-label={t.nextSection}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            <ChevronRight className="h-4 w-4" aria-hidden="true" />
-          </button>
+            return (
+              <button
+                key={tab.id}
+                ref={(el) => {
+                  tabRefs.current[idx] = el;
+                }}
+                id={`bonus-tab-${tab.id}`}
+                role="tab"
+                aria-selected={isActive}
+                aria-controls={`bonus-panel-${tab.id}`}
+                aria-label={tab.label}
+                tabIndex={isActive ? 0 : -1}
+                title={tab.label}
+                type="button"
+                onClick={() => setActiveIndex(idx)}
+                onKeyDown={(e) => {
+                  if (e.key === 'ArrowLeft') {
+                    e.preventDefault();
+                    focusTab((idx - 1 + tabs.length) % tabs.length);
+                  } else if (e.key === 'ArrowRight') {
+                    e.preventDefault();
+                    focusTab((idx + 1) % tabs.length);
+                  } else if (e.key === 'Home') {
+                    e.preventDefault();
+                    focusTab(0);
+                  } else if (e.key === 'End') {
+                    e.preventDefault();
+                    focusTab(tabs.length - 1);
+                  }
+                }}
+                className="rh-tab shrink-0"
+              >
+                <Icon className="h-4 w-4 shrink-0 sm:hidden" aria-hidden="true" />
+                <span className="sr-only sm:not-sr-only">{tab.label}</span>
+                {status === 'correct' && (
+                  <Check
+                    className="h-3.5 w-3.5 shrink-0"
+                    style={{ color: 'var(--success)' }}
+                    aria-hidden="true"
+                  />
+                )}
+                {status === 'partial' && (
+                  <span
+                    className="h-2 w-2 shrink-0 rounded-full"
+                    style={{ backgroundColor: 'var(--tile-yellow)' }}
+                    aria-hidden="true"
+                  />
+                )}
+                {status === 'wrong' && (
+                  <X
+                    className="h-3.5 w-3.5 shrink-0"
+                    style={{ color: 'var(--danger)' }}
+                    aria-hidden="true"
+                  />
+                )}
+              </button>
+            );
+          })}
         </div>
+
+        <button
+          type="button"
+          onClick={goNext}
+          disabled={!canGoNext}
+          aria-label={t.nextSection}
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[4px] border transition-[background-color,opacity] duration-[160ms] hover:bg-[var(--bg-muted)] disabled:cursor-not-allowed disabled:opacity-30 cursor-pointer"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-subtle)',
+            color: 'var(--text-primary)',
+          }}
+        >
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
+        </button>
       </div>
 
       {/* Active Section / Finale Dossier Body */}
@@ -298,7 +280,7 @@ export function BonusSuite({
         role="tabpanel"
         aria-labelledby={`bonus-tab-${activeTab}`}
         tabIndex={0}
-        className="p-4 sm:p-5 outline-none"
+        className="pt-5 pb-2 outline-none"
       >
         {activeTab === 'form' && (
           <FormOfStateRound

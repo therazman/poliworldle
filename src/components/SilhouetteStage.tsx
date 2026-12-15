@@ -65,7 +65,7 @@ export function SilhouetteStage({
 
   return (
     <section
-      className="relative overflow-hidden rounded-2xl border shadow-sm"
+      className="relative overflow-hidden rounded-[4px] border"
       style={{
         backgroundColor: 'var(--bg-surface)',
         borderColor: 'var(--border-subtle)',
@@ -74,28 +74,28 @@ export function SilhouetteStage({
       {/* Cartographic Silhouette Canvas */}
       <div className="cartographic-grid relative flex flex-col items-center justify-center px-6 py-5">
         <span
-          className="font-mono-data pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 text-[10px] font-semibold tracking-widest opacity-50"
+          className="rh-text-sm rh-tabular pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 font-semibold opacity-65"
           style={{ color: 'var(--text-muted)' }}
           aria-hidden="true"
         >
           N
         </span>
         <span
-          className="font-mono-data pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] font-semibold tracking-widest opacity-50"
+          className="rh-text-sm rh-tabular pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 font-semibold opacity-65"
           style={{ color: 'var(--text-muted)' }}
           aria-hidden="true"
         >
           S
         </span>
         <span
-          className="font-mono-data pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold opacity-50"
+          className="rh-text-sm rh-tabular pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-semibold opacity-65"
           style={{ color: 'var(--text-muted)' }}
           aria-hidden="true"
         >
           {lang === 'ro' ? 'V' : 'W'}
         </span>
         <span
-          className="font-mono-data pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold opacity-50"
+          className="rh-text-sm rh-tabular pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-semibold opacity-65"
           style={{ color: 'var(--text-muted)' }}
           aria-hidden="true"
         >
@@ -104,14 +104,10 @@ export function SilhouetteStage({
 
         {rotationDeg !== 0 && (
           <div
-            className="absolute top-2.5 right-3 inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-secondary)',
-            }}
+            className="absolute top-2.5 right-3 inline-flex items-center gap-1 rh-text-sm font-medium"
+            style={{ color: 'var(--text-secondary)' }}
           >
-            <RotateCw className="h-3 w-3" aria-hidden="true" />
+            <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
             {t.rotated}
           </div>
         )}
@@ -119,7 +115,7 @@ export function SilhouetteStage({
         <div className="relative flex h-52 w-52 sm:h-60 sm:w-60 items-center justify-center">
           <svg
             viewBox="0 0 300 300"
-            className={`h-full w-full drop-shadow-sm transition-all duration-300 ${
+            className={`h-full w-full transition-[opacity,transform] duration-[220ms] ease-[var(--rh-ease)] ${
               silhouettePath ? 'opacity-100' : 'opacity-0'
             }`}
             style={{
@@ -144,7 +140,7 @@ export function SilhouetteStage({
           <button
             type="button"
             onClick={onGiveUpPractice}
-            className="mt-1 text-xs font-medium underline underline-offset-2 opacity-80 transition hover:opacity-100 cursor-pointer"
+            className="mt-1 rh-text-sm font-medium underline underline-offset-2 opacity-80 transition-opacity duration-[160ms] hover:opacity-100 cursor-pointer"
             style={{ color: 'var(--text-secondary)' }}
           >
             {t.skipToQuiz}
@@ -161,43 +157,47 @@ export function SilhouetteStage({
             borderColor: 'var(--border-subtle)',
           }}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <CountryFlag cca2={country.cca2} className="h-8 shrink-0" />
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="font-serif-editorial text-xl font-bold leading-tight">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
+                <h2 className="font-serif-editorial rh-text-heading font-bold">
                   {displayName}
                 </h2>
                 {status === 'won' ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600/15 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
+                  <span
+                    className="inline-flex items-center gap-1 rh-text-sm rh-tabular font-semibold"
+                    style={{ color: 'var(--success)' }}
+                  >
+                    <CheckCircle2 className="h-4 w-4 shrink-0 self-center" aria-hidden="true" />
                     {t.solvedIn(guessCount)}
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-rose-600/15 px-2 py-0.5 text-xs font-semibold text-rose-700 dark:text-rose-300">
-                    <XCircle className="h-3.5 w-3.5" />
+                  <span
+                    className="inline-flex items-center gap-1 rh-text-sm font-semibold"
+                    style={{ color: 'var(--danger)' }}
+                  >
+                    <XCircle className="h-4 w-4 shrink-0 self-center" aria-hidden="true" />
                     {t.revealed}
                   </span>
                 )}
               </div>
-              <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+              <p className="rh-text-sm" style={{ color: 'var(--text-secondary)' }}>
                 {country.officialName}
               </p>
             </div>
           </div>
 
           <div
-            className="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-subtle)',
-              color: 'var(--text-secondary)',
-            }}
+            className="inline-flex items-center gap-1.5 rh-text-sm font-medium"
+            style={{ color: 'var(--text-secondary)' }}
           >
-            <MapPin className="h-3.5 w-3.5" />
-            {country.capital[0] && country.capital[0] !== 'N/A'
-              ? `${country.capital[0]} · ${subreg}`
-              : subreg}
+            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>
+              {country.capital[0] && country.capital[0] !== 'N/A'
+                ? `${country.capital[0]} · ${subreg}`
+                : subreg}
+            </span>
           </div>
         </div>
       )}

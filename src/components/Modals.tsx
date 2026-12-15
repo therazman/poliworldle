@@ -65,21 +65,21 @@ function ModalShell({ title, onClose, children }: ModalShellProps) {
           onClose();
         }
       }}
-      className="rh-dialog animate-reveal rounded-2xl shadow-2xl"
+      className="rh-dialog animate-reveal shadow-2xl"
     >
       <div className="flex max-h-[86vh] flex-col">
         <div
           className="flex items-center justify-between border-b px-5 py-3.5"
           style={{ borderColor: 'var(--border-subtle)' }}
         >
-          <h2 id={titleId} className="font-serif-editorial text-xl font-bold">
+          <h2 id={titleId} className="font-serif-editorial rh-text-heading font-bold">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-lg p-1.5 transition hover:opacity-75 cursor-pointer"
+            className="rounded-[4px] p-1.5 cursor-pointer transition-[color,background-color] duration-[160ms] hover:bg-[var(--bg-muted)]"
             style={{ color: 'var(--text-secondary)' }}
           >
             <X className="h-5 w-5" aria-hidden="true" />
@@ -95,17 +95,20 @@ export function HelpModal({ lang, onClose }: { lang: Language; onClose: () => vo
   const t = UI_TEXT[lang];
   return (
     <ModalShell title={t.helpTitle} onClose={onClose}>
-      <div className="space-y-4 text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+      <div className="space-y-4 max-w-[65ch] rh-text-body" style={{ color: 'var(--text-secondary)' }}>
         <p>{t.helpIntro}</p>
 
-        <div className="space-y-2">
-          <h3 className="text-xs font-extrabold uppercase tracking-wider" style={{ color: 'var(--accent-gold)' }}>
+        <div className="space-y-2 border-t pt-3.5" style={{ borderColor: 'var(--border-subtle)' }}>
+          <h3 className="rh-text-sm font-semibold" style={{ color: 'var(--accent-gold)' }}>
             {t.helpPhase1Title}
           </h3>
           <p>{t.helpPhase1Body}</p>
           <div
-            className="rounded-xl border p-3 text-xs font-mono-data"
-            style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-subtle)' }}
+            className="border-l-2 pl-3 py-1 rh-text-sm rh-tabular font-medium"
+            style={{
+              borderLeftColor: 'var(--accent-gold)',
+              color: 'var(--text-primary)',
+            }}
           >
             {lang === 'ro'
               ? '🇩🇪 Germania · 878 km · ↙️ · 🟩🟩🟩🟩🟨 96%'
@@ -113,11 +116,11 @@ export function HelpModal({ lang, onClose }: { lang: Language; onClose: () => vo
           </div>
         </div>
 
-        <div className="space-y-2">
-          <h3 className="text-xs font-extrabold uppercase tracking-wider" style={{ color: 'var(--accent-gold)' }}>
+        <div className="space-y-2 border-t pt-3.5" style={{ borderColor: 'var(--border-subtle)' }}>
+          <h3 className="rh-text-sm font-semibold" style={{ color: 'var(--accent-gold)' }}>
             {t.helpPhase2Title}
           </h3>
-          <ol className="list-decimal space-y-1 pl-5 text-xs">
+          <ol className="list-decimal space-y-1 pl-5 rh-text-body">
             <li><strong>{t.titleForm}</strong></li>
             <li><strong>{t.titleSystem}</strong></li>
             <li><strong>{t.titleRegime}</strong></li>
@@ -125,7 +128,7 @@ export function HelpModal({ lang, onClose }: { lang: Language; onClose: () => vo
             <li><strong>{t.titleElectoral}</strong></li>
             <li><strong>{t.titleBlocs}</strong> → <strong>{t.dossierTitle}</strong></li>
           </ol>
-          <p className="text-xs pt-1">{t.helpTip}</p>
+          <p className="rh-text-sm pt-1">{t.helpTip}</p>
         </div>
       </div>
     </ModalShell>
@@ -149,18 +152,15 @@ export function GlossaryModal({ lang, onClose }: { lang: Language; onClose: () =
   return (
     <ModalShell title={t.glossaryTitle} onClose={onClose}>
       <div className="space-y-4">
-        <div className="flex flex-wrap gap-1.5">
+        <div className="rh-tabs" role="tablist" aria-label={t.glossaryTitle}>
           {tabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
+              role="tab"
+              aria-selected={section === tab.id}
               onClick={() => setSection(tab.id)}
-              className="rounded-lg border px-2.5 py-1 text-xs font-bold transition cursor-pointer"
-              style={{
-                backgroundColor: section === tab.id ? 'var(--accent-primary)' : 'var(--bg-muted)',
-                borderColor: section === tab.id ? 'var(--accent-primary)' : 'var(--border-subtle)',
-                color: section === tab.id ? 'var(--on-accent)' : 'var(--text-primary)',
-              }}
+              className="rh-tab shrink-0"
             >
               {tab.label}
             </button>
@@ -168,43 +168,49 @@ export function GlossaryModal({ lang, onClose }: { lang: Language; onClose: () =
         </div>
 
         {section === 'regimes' && (
-          <div className="space-y-2.5">
-            <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+          <div className="space-y-3">
+            <p className="rh-text-sm max-w-[65ch]" style={{ color: 'var(--text-secondary)' }}>
               {t.glossaryRegimesIntro}
             </p>
-            {REGIME_TYPE_OPTIONS.map((raw) => {
-              const o = getRegimeOption(raw.id, lang);
-              return (
-                <div
-                  key={raw.id}
-                  className="rounded-xl border p-3"
-                  style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-subtle)' }}
-                >
-                  <div className="flex items-center gap-2">
-                    <span className={`h-2.5 w-2.5 rounded-full ${raw.colorClass}`} />
-                    <span className="text-sm font-bold">{o.label}</span>
+            <div className="divide-y border-y" style={{ borderColor: 'var(--border-subtle)' }}>
+              {REGIME_TYPE_OPTIONS.map((raw) => {
+                const o = getRegimeOption(raw.id, lang);
+                return (
+                  <div
+                    key={raw.id}
+                    className="py-3"
+                    style={{ borderColor: 'var(--border-subtle)' }}
+                  >
+                    <div className="flex items-center gap-2">
+                      <span
+                        className="h-2.5 w-2.5 shrink-0 rounded-[2px]"
+                        style={{ backgroundColor: raw.colorVar }}
+                        aria-hidden="true"
+                      />
+                      <span className="rh-text-body font-semibold">{o.label}</span>
+                    </div>
+                    <p className="mt-1 rh-text-sm max-w-[65ch]" style={{ color: 'var(--text-secondary)' }}>
+                      {o.description}
+                    </p>
                   </div>
-                  <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
-                    {o.description}
-                  </p>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         )}
 
         {section === 'forms' && (
-          <div className="space-y-2.5">
+          <div className="divide-y border-y" style={{ borderColor: 'var(--border-subtle)' }}>
             {FORM_OF_STATE_OPTIONS.map((raw) => {
               const o = getFormOption(raw.id, lang);
               return (
                 <div
                   key={raw.id}
-                  className="rounded-xl border p-3"
-                  style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-subtle)' }}
+                  className="py-3"
+                  style={{ borderColor: 'var(--border-subtle)' }}
                 >
-                  <div className="text-sm font-bold">{o.label}</div>
-                  <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  <div className="rh-text-body font-semibold">{o.label}</div>
+                  <p className="mt-1 rh-text-sm max-w-[65ch]" style={{ color: 'var(--text-secondary)' }}>
                     {o.description}
                   </p>
                 </div>
@@ -214,17 +220,17 @@ export function GlossaryModal({ lang, onClose }: { lang: Language; onClose: () =
         )}
 
         {section === 'systems' && (
-          <div className="space-y-2.5">
+          <div className="divide-y border-y" style={{ borderColor: 'var(--border-subtle)' }}>
             {SYSTEM_OF_GOV_OPTIONS.map((raw) => {
               const o = getSystemOption(raw.id, lang);
               return (
                 <div
                   key={raw.id}
-                  className="rounded-xl border p-3"
-                  style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-subtle)' }}
+                  className="py-3"
+                  style={{ borderColor: 'var(--border-subtle)' }}
                 >
-                  <div className="text-sm font-bold">{o.label}</div>
-                  <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  <div className="rh-text-body font-semibold">{o.label}</div>
+                  <p className="mt-1 rh-text-sm max-w-[65ch]" style={{ color: 'var(--text-secondary)' }}>
                     {o.description}
                   </p>
                 </div>
@@ -234,28 +240,28 @@ export function GlossaryModal({ lang, onClose }: { lang: Language; onClose: () =
         )}
 
         {section === 'institutions' && (
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider" style={{ color: 'var(--accent-gold)' }}>
+          <div className="divide-y border-y" style={{ borderColor: 'var(--border-subtle)' }}>
+            <div className="space-y-2 py-3" style={{ borderColor: 'var(--border-subtle)' }}>
+              <h4 className="rh-text-sm font-semibold" style={{ color: 'var(--accent-gold)' }}>
                 {t.labelTerritorial}
               </h4>
               {TERRITORIAL_OPTIONS.map((raw) => {
                 const o = getTerritorialOption(raw.id, lang);
                 return (
-                  <div key={raw.id} className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  <div key={raw.id} className="rh-text-sm max-w-[65ch]" style={{ color: 'var(--text-secondary)' }}>
                     <strong style={{ color: 'var(--text-primary)' }}>{o.label}:</strong> {o.description}
                   </div>
                 );
               })}
             </div>
-            <div className="space-y-2">
-              <h4 className="text-xs font-extrabold uppercase tracking-wider" style={{ color: 'var(--accent-gold)' }}>
-                {t.labelLegislature} & {t.labelElectoral}
+            <div className="space-y-2 py-3" style={{ borderColor: 'var(--border-subtle)' }}>
+              <h4 className="rh-text-sm font-semibold" style={{ color: 'var(--accent-gold)' }}>
+                {t.labelLegislature} &amp; {t.labelElectoral}
               </h4>
               {LEGISLATURE_OPTIONS.map((raw) => {
                 const o = getLegislatureOption(raw.id, lang);
                 return (
-                  <div key={raw.id} className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  <div key={raw.id} className="rh-text-sm max-w-[65ch]" style={{ color: 'var(--text-secondary)' }}>
                     <strong style={{ color: 'var(--text-primary)' }}>{o.label}:</strong> {o.description}
                   </div>
                 );
@@ -263,7 +269,7 @@ export function GlossaryModal({ lang, onClose }: { lang: Language; onClose: () =
               {ELECTORAL_OPTIONS.map((raw) => {
                 const o = getElectoralOption(raw.id, lang);
                 return (
-                  <div key={raw.id} className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  <div key={raw.id} className="rh-text-sm max-w-[65ch]" style={{ color: 'var(--text-secondary)' }}>
                     <strong style={{ color: 'var(--text-primary)' }}>{o.label}:</strong> {o.description}
                   </div>
                 );
@@ -271,7 +277,7 @@ export function GlossaryModal({ lang, onClose }: { lang: Language; onClose: () =
               {PARTY_SYSTEM_OPTIONS.map((raw) => {
                 const o = getPartyOption(raw.id, lang);
                 return (
-                  <div key={raw.id} className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  <div key={raw.id} className="rh-text-sm max-w-[65ch]" style={{ color: 'var(--text-secondary)' }}>
                     <strong style={{ color: 'var(--text-primary)' }}>{o.label}:</strong> {o.description}
                   </div>
                 );
@@ -281,17 +287,17 @@ export function GlossaryModal({ lang, onClose }: { lang: Language; onClose: () =
         )}
 
         {section === 'blocs' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 border-t" style={{ borderColor: 'var(--border-subtle)' }}>
             {(Object.keys(BLOC_METADATA) as BlocId[]).map((id) => {
               const meta = getBlocLabel(id, lang);
               return (
                 <div
                   key={id}
-                  className="rounded-xl border p-2.5 text-xs"
-                  style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-subtle)' }}
+                  className="border-b py-2.5 sm:odd:pr-4 sm:even:pl-4 sm:even:border-l"
+                  style={{ borderColor: 'var(--border-subtle)' }}
                 >
-                  <div className="font-bold">{meta.name}</div>
-                  <div style={{ color: 'var(--text-secondary)' }}>{meta.fullName}</div>
+                  <div className="rh-text-body font-semibold">{meta.name}</div>
+                  <div className="rh-text-sm" style={{ color: 'var(--text-secondary)' }}>{meta.fullName}</div>
                 </div>
               );
             })}
@@ -328,7 +334,10 @@ export function StatsModal({
   return (
     <ModalShell title={t.statsTitle} onClose={onClose}>
       <div className="space-y-6">
-        <div className="grid grid-cols-4 gap-2 text-center">
+        <div
+          className="grid grid-cols-2 sm:grid-cols-4 border-y divide-y sm:divide-y-0 sm:divide-x text-center"
+          style={{ borderColor: 'var(--border-subtle)' }}
+        >
           {[
             { label: t.statPlayed, value: stats.gamesPlayed },
             { label: t.statWinPct, value: `${winPct}%` },
@@ -337,11 +346,11 @@ export function StatsModal({
           ].map((kpi) => (
             <div
               key={kpi.label}
-              className="rounded-xl border p-3"
-              style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-subtle)' }}
+              className="py-3 px-2"
+              style={{ borderColor: 'var(--border-subtle)' }}
             >
-              <div className="font-mono-data text-2xl font-bold">{kpi.value}</div>
-              <div className="text-[10px] font-semibold uppercase" style={{ color: 'var(--text-muted)' }}>
+              <div className="rh-text-heading rh-tabular font-bold">{kpi.value}</div>
+              <div className="rh-text-sm font-medium" style={{ color: 'var(--text-muted)' }}>
                 {kpi.label}
               </div>
             </div>
@@ -349,7 +358,7 @@ export function StatsModal({
         </div>
 
         <div>
-          <h3 className="mb-2 text-xs font-extrabold uppercase tracking-wider" style={{ color: 'var(--accent-gold)' }}>
+          <h3 className="mb-2.5 rh-text-sm font-semibold" style={{ color: 'var(--accent-gold)' }}>
             {t.statGuessDist}
           </h3>
           <div className="space-y-1.5">
@@ -357,22 +366,23 @@ export function StatsModal({
               const count = stats.guessDistribution[n] || 0;
               const width = Math.max(8, Math.round((count / maxDist) * 100));
               return (
-                <div key={n} className="flex items-center gap-2 text-xs font-mono-data">
-                  <span className="w-4 font-bold">{n}</span>
-                  <div className="flex-1 rounded-md overflow-hidden" style={{ backgroundColor: 'var(--bg-muted)' }}>
+                <div key={n} className="flex items-center gap-2 rh-text-sm rh-tabular">
+                  <span className="w-4 font-semibold">{n}</span>
+                  <div className="flex-1 rounded-[2px] overflow-hidden" style={{ backgroundColor: 'var(--bg-muted)' }}>
                     <div
-                      className="rounded-md px-2 py-0.5 text-right text-[11px] font-bold text-white transition-all"
+                      className="rounded-[2px] px-2 py-0.5 text-right rh-text-sm font-semibold transition-[width] duration-[220ms] ease-[var(--rh-ease)]"
                       style={{
                         width: `${count > 0 ? width : 0}%`,
                         minWidth: count > 0 ? '26px' : '0px',
                         backgroundColor: 'var(--accent-primary)',
+                        color: 'var(--on-accent)',
                       }}
                     >
                       {count > 0 ? count : ''}
                     </div>
                   </div>
                   {count === 0 && (
-                    <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                    <span className="rh-text-sm rh-tabular" style={{ color: 'var(--text-muted)' }}>
                       0
                     </span>
                   )}
@@ -383,24 +393,24 @@ export function StatsModal({
         </div>
 
         <div>
-          <h3 className="mb-2 text-xs font-extrabold uppercase tracking-wider" style={{ color: 'var(--accent-gold)' }}>
+          <h3 className="mb-2.5 rh-text-sm font-semibold" style={{ color: 'var(--accent-gold)' }}>
             {t.statMastery}
           </h3>
-          <div className="space-y-2">
+          <div className="space-y-2.5">
             {categoryLabels.map(({ key, label }) => {
               const s = stats.categoryStats[key];
               const pct = s.total > 0 ? Math.round((s.correct / s.total) * 100) : 0;
               return (
                 <div key={key} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center justify-between rh-text-sm">
                     <span className="font-semibold">{label}</span>
-                    <span className="font-mono-data" style={{ color: 'var(--text-secondary)' }}>
+                    <span className="rh-tabular" style={{ color: 'var(--text-secondary)' }}>
                       {s.total > 0 ? `${pct}% (${s.correct}/${s.total})` : '—'}
                     </span>
                   </div>
-                  <div className="h-2 overflow-hidden rounded-full" style={{ backgroundColor: 'var(--bg-muted)' }}>
+                  <div className="h-2 overflow-hidden rounded-[2px]" style={{ backgroundColor: 'var(--bg-muted)' }}>
                     <div
-                      className="h-full rounded-full transition-all"
+                      className="h-full rounded-[2px] transition-[width] duration-[220ms] ease-[var(--rh-ease)]"
                       style={{
                         width: `${pct}%`,
                         backgroundColor: 'var(--tile-green)',
@@ -430,19 +440,19 @@ export function SettingsModal({
 
   return (
     <ModalShell title={t.settingsTitle} onClose={onClose}>
-      <div className="space-y-4">
+      <div className="divide-y border-y" style={{ borderColor: 'var(--border-subtle)' }}>
         {/* Language */}
         <div
-          className="flex items-center justify-between gap-3 rounded-xl border p-3.5"
-          style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-canvas)' }}
+          className="flex items-center justify-between gap-3 py-3.5"
+          style={{ borderColor: 'var(--border-subtle)' }}
         >
           <div>
-            <div className="text-sm font-bold">{t.settingLanguage}</div>
-            <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+            <div className="rh-text-body font-semibold">{t.settingLanguage}</div>
+            <div className="rh-text-sm" style={{ color: 'var(--text-secondary)' }}>
               {t.settingLanguageDesc}
             </div>
           </div>
-          <div className="inline-flex shrink-0 rounded-lg border p-0.5" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-muted)' }}>
+          <div className="rh-segmented shrink-0" role="group" aria-label={t.settingLanguage}>
             {([
               { id: 'en', label: 'EN' },
               { id: 'ro', label: 'RO' },
@@ -450,13 +460,9 @@ export function SettingsModal({
               <button
                 key={item.id}
                 type="button"
+                aria-pressed={settings.lang === item.id}
                 onClick={() => onChange({ ...settings, lang: item.id })}
-                className="rounded-md px-3 py-1 text-xs font-bold uppercase cursor-pointer"
-                style={
-                  settings.lang === item.id
-                    ? { backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }
-                    : { color: 'var(--text-muted)' }
-                }
+                className="rh-segmented-btn"
               >
                 {item.label}
               </button>
@@ -466,27 +472,23 @@ export function SettingsModal({
 
         {/* Distance Unit */}
         <div
-          className="flex items-center justify-between gap-3 rounded-xl border p-3.5"
-          style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-canvas)' }}
+          className="flex items-center justify-between gap-3 py-3.5"
+          style={{ borderColor: 'var(--border-subtle)' }}
         >
           <div>
-            <div className="text-sm font-bold">{t.settingUnit}</div>
-            <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+            <div className="rh-text-body font-semibold">{t.settingUnit}</div>
+            <div className="rh-text-sm" style={{ color: 'var(--text-secondary)' }}>
               {t.settingUnitDesc}
             </div>
           </div>
-          <div className="inline-flex shrink-0 rounded-lg border p-0.5" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-muted)' }}>
+          <div className="rh-segmented shrink-0" role="group" aria-label={t.settingUnit}>
             {(['km', 'mi'] as const).map((unit) => (
               <button
                 key={unit}
                 type="button"
+                aria-pressed={settings.unit === unit}
                 onClick={() => onChange({ ...settings, unit })}
-                className="rounded-md px-3 py-1 text-xs font-bold uppercase cursor-pointer"
-                style={
-                  settings.unit === unit
-                    ? { backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }
-                    : { color: 'var(--text-muted)' }
-                }
+                className="rh-segmented-btn"
               >
                 {unit}
               </button>
@@ -496,16 +498,16 @@ export function SettingsModal({
 
         {/* Theme */}
         <div
-          className="flex items-center justify-between gap-3 rounded-xl border p-3.5"
-          style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-canvas)' }}
+          className="flex items-center justify-between gap-3 py-3.5"
+          style={{ borderColor: 'var(--border-subtle)' }}
         >
           <div>
-            <div className="text-sm font-bold">{t.settingTheme}</div>
-            <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+            <div className="rh-text-body font-semibold">{t.settingTheme}</div>
+            <div className="rh-text-sm" style={{ color: 'var(--text-secondary)' }}>
               {t.settingThemeDesc}
             </div>
           </div>
-          <div className="inline-flex shrink-0 rounded-lg border p-0.5" style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-muted)' }}>
+          <div className="rh-segmented shrink-0" role="group" aria-label={t.settingTheme}>
             {([
               { id: 'light', label: t.themeLight },
               { id: 'dark', label: t.themeDark },
@@ -513,13 +515,9 @@ export function SettingsModal({
               <button
                 key={theme.id}
                 type="button"
+                aria-pressed={settings.theme === theme.id}
                 onClick={() => onChange({ ...settings, theme: theme.id })}
-                className="rounded-md px-3 py-1 text-xs font-bold cursor-pointer"
-                style={
-                  settings.theme === theme.id
-                    ? { backgroundColor: 'var(--bg-surface)', color: 'var(--text-primary)' }
-                    : { color: 'var(--text-muted)' }
-                }
+                className="rh-segmented-btn"
               >
                 {theme.label}
               </button>
@@ -529,12 +527,12 @@ export function SettingsModal({
 
         {/* Rotate Silhouette */}
         <div
-          className="flex items-center justify-between gap-3 rounded-xl border p-3.5"
-          style={{ borderColor: 'var(--border-subtle)', backgroundColor: 'var(--bg-canvas)' }}
+          className="flex items-center justify-between gap-3 py-3.5"
+          style={{ borderColor: 'var(--border-subtle)' }}
         >
           <div>
-            <div className="text-sm font-bold">{t.settingRotate}</div>
-            <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+            <div className="rh-text-body font-semibold">{t.settingRotate}</div>
+            <div className="rh-text-sm" style={{ color: 'var(--text-secondary)' }}>
               {t.settingRotateDesc}
             </div>
           </div>
@@ -542,10 +540,11 @@ export function SettingsModal({
             type="button"
             role="switch"
             aria-checked={settings.rotateSilhouette}
+            aria-label={t.settingRotate}
             onClick={() =>
               onChange({ ...settings, rotateSilhouette: !settings.rotateSilhouette })
             }
-            className="relative h-6 w-11 shrink-0 rounded-full transition cursor-pointer"
+            className="relative h-6 w-11 shrink-0 rounded-full transition-[background-color] duration-[160ms] cursor-pointer"
             style={{
               backgroundColor: settings.rotateSilhouette
                 ? 'var(--accent-primary)'
@@ -553,8 +552,9 @@ export function SettingsModal({
             }}
           >
             <span
-              className="block h-4 w-4 rounded-full bg-white shadow-xs transition-transform"
+              className="block h-4 w-4 rounded-full shadow-xs transition-transform duration-[160ms]"
               style={{
+                backgroundColor: 'var(--on-accent)',
                 transform: settings.rotateSilhouette
                   ? 'translateX(24px)'
                   : 'translateX(4px)',
