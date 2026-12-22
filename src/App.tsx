@@ -200,6 +200,11 @@ export default function App() {
       status: nextStatus,
     }));
 
+    if (isCorrect && typeof window !== 'undefined' && window.scrollY > 0) {
+      const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+    }
+
     if (nextStatus !== 'playing') {
       updateStats((prev) =>
         recordMainGameResult(

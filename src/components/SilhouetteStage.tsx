@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, MapPin, RotateCw, XCircle } from 'lucide-react';
 import { getCountryDisplayName, localizeSubregion, UI_TEXT } from '../i18n/translations';
 import type { CountryRecord, Language } from '../types/polity';
 import { CountryFlag } from './CountryFlag';
+import { CartographicWinCanvas } from './CartographicWinCanvas';
 
 interface SilhouetteData {
   d: string;
@@ -44,6 +45,97 @@ export function SilhouetteStage({
     return silhouetteCache.get(country.cca2) ?? null;
   });
 
+  // Track fresh live win transitions (playing -> won) for Canvas + WAAPI celebration
+  const prevStateRef = useRef<{ status: string; cca2: string }>({
+    status,
+    cca2: country.cca2,
+  });
+  const [celebrationId, setCelebrationId] = useState(0);
+  const silhouetteWrapRef = useRef<HTMLDivElement>(null);
+  const winCheckRef = useRef<SVGSVGElement>(null);
+  const bannerSheenRef = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const prev = prevStateRef.current;
+    if (prev.cca2 === country.cca2 && prev.status === 'playing' && status === 'won') {
+      setCelebrationId((id) => id + 1);
+    } else if (prev.cca2 !== country.cca2) {
+      setCelebrationId(0);
+    }
+    prevStateRef.current = { status, cca2: country.cca2 };
+  }, [status, country.cca2]);
+
+  useEffect(() => {
+    if (celebrationId <= 0) return;
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) return;
+
+    const wrap = silhouetteWrapRef.current;
+    const anims: Animation[] = [];
+
+    if (wrap && typeof wrap.animate === 'function') {
+      anims.push(
+        wrap.animate(
+          [
+            { transform: 'scale(1) rotate(0deg)' },
+            { transform: 'scale(1.16) rotate(-2.5deg)', offset: 0.34 },
+            { transform: 'scale(0.95) rotate(1.4deg)', offset: 0.64 },
+            { transform: 'scale(1.04) rotate(-0.5deg)', offset: 0.84 },
+            { transform: 'scale(1) rotate(0deg)' },
+          ],
+          {
+            duration: 760,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          },
+        ),
+      );
+    }
+
+    const checkEl = winCheckRef.current;
+    if (checkEl && typeof checkEl.animate === 'function') {
+      anims.push(
+        checkEl.animate(
+          [
+            { opacity: 0, transform: 'scale(0.35)' },
+            { opacity: 1, transform: 'scale(1.3)', offset: 0.6 },
+            { opacity: 1, transform: 'scale(1)' },
+          ],
+          {
+            duration: 460,
+            delay: 140,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'both',
+          },
+        ),
+      );
+    }
+
+    const sheenEl = bannerSheenRef.current;
+    if (sheenEl && typeof sheenEl.animate === 'function') {
+      anims.push(
+        sheenEl.animate(
+          [
+            { opacity: 0, transform: 'translateX(-110%) skewX(-18deg)' },
+            { opacity: 0.28, transform: 'translateX(15%) skewX(-18deg)', offset: 0.45 },
+            { opacity: 0, transform: 'translateX(140%) skewX(-18deg)' },
+          ],
+          {
+            duration: 780,
+            delay: 120,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'both',
+          },
+        ),
+      );
+    }
+
+    return () => {
+      for (const a of anims) a.cancel();
+    };
+  }, [celebrationId]);
+
   useEffect(() => {
     if (country.silhouettePath) {
       setSilhouette({ d: country.silhouettePath, viewBox: '0 0 300 300' });
@@ -84,7 +176,7 @@ export function SilhouetteStage({
 
   return (
     <section
-      className="relative overflow-hidden rounded-[4px] border"
+      className="relative overflow-hidden rounded-[4px] border transition-[border-color] duration-[220ms]"
       style={{
         backgroundColor: 'var(--bg-surface)',
         borderColor: won ? 'var(--tile-green)' : 'var(--border-subtle)',
@@ -92,6 +184,9 @@ export function SilhouetteStage({
     >
       {/* Cartographic Silhouette Canvas */}
       <div className="cartographic-grid relative flex flex-col items-center justify-center px-6 py-5">
+        {/* Canvas 2D Celebration Overlay (renders above silhouette on live win) */}
+        {celebrationId > 0 && <CartographicWinCanvas triggerId={celebrationId} />}
+
         <span
           className="rh-text-sm rh-tabular pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 font-semibold opacity-65"
           style={{ color: 'var(--text-muted)' }}
@@ -132,93 +227,7 @@ export function SilhouetteStage({
         )}
 
         <div className="relative flex h-52 w-52 sm:h-60 sm:w-60 items-center justify-center">
-          {/* High-Visibility Cartographic Triangulation Lock-In on Correct Guess */}
-          {won && (
-            <>
-              <span
-                key={`halo-${country.cca2}`}
-                className="animate-win-halo pointer-events-none absolute -inset-2 rounded-full"
-                style={{
-                  background:
-                    'radial-gradient(circle, var(--tile-green) 0%, transparent 70%)',
-                  animationDelay: '40ms',
-                }}
-                aria-hidden="true"
-              />
-              <span
-                key={`pulse-1-${country.cca2}`}
-                className="animate-win-pulse pointer-events-none absolute inset-1 rounded-full border-2"
-                style={{
-                  borderColor: 'var(--tile-green)',
-                  animationDelay: '60ms',
-                }}
-                aria-hidden="true"
-              />
-              <span
-                key={`pulse-2-${country.cca2}`}
-                className="animate-win-pulse pointer-events-none absolute inset-5 rounded-full border-2"
-                style={{
-                  borderColor: 'var(--accent-gold)',
-                  animationDelay: '210ms',
-                }}
-                aria-hidden="true"
-              />
-              {/* 4 Cardinal Crosshair Lock-In Ticks */}
-              <span
-                key={`ch-n-${country.cca2}`}
-                className="animate-crosshair-lock pointer-events-none absolute top-0 left-1/2 -ml-[1px] h-3.5 w-[2px]"
-                style={
-                  {
-                    backgroundColor: 'var(--tile-green)',
-                    '--ch-y': '-14px',
-                    animationDelay: '60ms',
-                  } as React.CSSProperties
-                }
-                aria-hidden="true"
-              />
-              <span
-                key={`ch-s-${country.cca2}`}
-                className="animate-crosshair-lock pointer-events-none absolute bottom-0 left-1/2 -ml-[1px] h-3.5 w-[2px]"
-                style={
-                  {
-                    backgroundColor: 'var(--tile-green)',
-                    '--ch-y': '14px',
-                    animationDelay: '60ms',
-                  } as React.CSSProperties
-                }
-                aria-hidden="true"
-              />
-              <span
-                key={`ch-w-${country.cca2}`}
-                className="animate-crosshair-lock pointer-events-none absolute top-1/2 left-0 -mt-[1px] h-[2px] w-3.5"
-                style={
-                  {
-                    backgroundColor: 'var(--tile-green)',
-                    '--ch-x': '-14px',
-                    animationDelay: '60ms',
-                  } as React.CSSProperties
-                }
-                aria-hidden="true"
-              />
-              <span
-                key={`ch-e-${country.cca2}`}
-                className="animate-crosshair-lock pointer-events-none absolute top-1/2 right-0 -mt-[1px] h-[2px] w-3.5"
-                style={
-                  {
-                    backgroundColor: 'var(--tile-green)',
-                    '--ch-x': '14px',
-                    animationDelay: '60ms',
-                  } as React.CSSProperties
-                }
-                aria-hidden="true"
-              />
-            </>
-          )}
-
-          <div
-            key={country.cca2}
-            className={`h-full w-full ${won ? 'animate-silhouette-win' : ''}`}
-          >
+          <div ref={silhouetteWrapRef} key={country.cca2} className="h-full w-full">
             <svg
               viewBox={silhouette?.viewBox ?? '0 0 300 300'}
               preserveAspectRatio="xMidYMid meet"
@@ -263,14 +272,24 @@ export function SilhouetteStage({
       {/* Country Reveal Banner once solved or out of guesses */}
       {revealed && (
         <div
-          className="animate-reveal flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3.5"
+          className="animate-reveal relative overflow-hidden flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3.5"
           style={{
             backgroundColor: 'var(--bg-muted)',
             borderColor: 'var(--border-subtle)',
-            animationDelay: won ? '100ms' : undefined,
           }}
         >
-          <div className="flex items-center gap-3 min-w-0">
+          {won && (
+            <span
+              ref={bannerSheenRef}
+              className="pointer-events-none absolute inset-y-0 left-0 w-1/2 opacity-0"
+              style={{
+                background:
+                  'linear-gradient(90deg, transparent, var(--tile-green), transparent)',
+              }}
+              aria-hidden="true"
+            />
+          )}
+          <div className="relative z-10 flex items-center gap-3 min-w-0">
             <CountryFlag cca2={country.cca2} className="h-8 shrink-0" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5">
@@ -283,7 +302,8 @@ export function SilhouetteStage({
                     style={{ color: 'var(--success)' }}
                   >
                     <CheckCircle2
-                      className="animate-win-check h-4 w-4 shrink-0 self-center"
+                      ref={winCheckRef}
+                      className="h-4 w-4 shrink-0 self-center"
                       aria-hidden="true"
                     />
                     {t.solvedIn(guessCount)}

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { COUNTRY_BY_CCA2 } from '../data/polity';
 import { getCountryDisplayName, UI_TEXT } from '../i18n/translations';
 import { DIRECTION_ARROWS, formatDistance, proximityToSquares } from '../lib/geo';
@@ -8,6 +9,64 @@ interface GuessBoardProps {
   guesses: readonly GuessEntry[];
   unit: 'km' | 'mi';
   lang: Language;
+}
+
+function WinningSquares({ squares }: { squares: readonly ('green' | 'yellow' | 'gray')[] }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) return;
+
+    const nodes = containerRef.current?.querySelectorAll<HTMLSpanElement>('[data-win-tile]');
+    if (!nodes) return;
+
+    const anims: Animation[] = [];
+    nodes.forEach((node, idx) => {
+      if (typeof node.animate !== 'function') return;
+      anims.push(
+        node.animate(
+          [
+            { opacity: 0.35, transform: 'translateY(5px) scale(0.5)' },
+            { opacity: 1, transform: 'translateY(-4px) scale(1.28)', offset: 0.52 },
+            { opacity: 1, transform: 'translateY(0px) scale(1)' },
+          ],
+          {
+            duration: 480,
+            delay: 70 + idx * 80,
+            easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+            fill: 'both',
+          },
+        ),
+      );
+    });
+
+    return () => {
+      for (const a of anims) a.cancel();
+    };
+  }, []);
+
+  return (
+    <div ref={containerRef} className="flex items-center gap-0.5" aria-hidden="true">
+      {squares.map((sq, sIdx) => (
+        <span
+          key={sIdx}
+          data-win-tile=""
+          className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 rounded-[2px]"
+          style={{
+            backgroundColor:
+              sq === 'green'
+                ? 'var(--tile-green)'
+                : sq === 'yellow'
+                  ? 'var(--tile-yellow)'
+                  : 'var(--tile-gray)',
+          }}
+        />
+      ))}
+    </div>
+  );
 }
 
 export function GuessBoard({ guesses, unit, lang }: GuessBoardProps) {
@@ -77,25 +136,26 @@ export function GuessBoard({ guesses, unit, lang }: GuessBoardProps) {
             </span>
 
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <div className="flex items-center gap-0.5" aria-hidden="true">
-                {squares.map((sq, sIdx) => (
-                  <span
-                    key={sIdx}
-                    className={`h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 rounded-[2px] ${
-                      entry.isCorrect ? 'animate-tile-wave' : ''
-                    }`}
-                    style={{
-                      animationDelay: entry.isCorrect ? `${80 + sIdx * 70}ms` : undefined,
-                      backgroundColor:
-                        sq === 'green'
-                          ? 'var(--tile-green)'
-                          : sq === 'yellow'
-                            ? 'var(--tile-yellow)'
-                            : 'var(--tile-gray)',
-                    }}
-                  />
-                ))}
-              </div>
+              {entry.isCorrect ? (
+                <WinningSquares squares={squares} />
+              ) : (
+                <div className="flex items-center gap-0.5" aria-hidden="true">
+                  {squares.map((sq, sIdx) => (
+                    <span
+                      key={sIdx}
+                      className="h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 rounded-[2px]"
+                      style={{
+                        backgroundColor:
+                          sq === 'green'
+                            ? 'var(--tile-green)'
+                            : sq === 'yellow'
+                              ? 'var(--tile-yellow)'
+                              : 'var(--tile-gray)',
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
               <span
                 className="rh-text-sm rh-tabular w-10 sm:w-11 text-right font-semibold"
                 style={{ color: entry.isCorrect ? 'var(--success)' : undefined }}
