@@ -132,29 +132,91 @@ export function SilhouetteStage({
         )}
 
         <div className="relative flex h-52 w-52 sm:h-60 sm:w-60 items-center justify-center">
-          {/* Calibrated Cartographic Lock-In Rings on Correct Guess */}
+          {/* High-Visibility Cartographic Triangulation Lock-In on Correct Guess */}
           {won && (
             <>
               <span
+                key={`halo-${country.cca2}`}
+                className="animate-win-halo pointer-events-none absolute -inset-2 rounded-full"
+                style={{
+                  background:
+                    'radial-gradient(circle, var(--tile-green) 0%, transparent 70%)',
+                  animationDelay: '40ms',
+                }}
+                aria-hidden="true"
+              />
+              <span
                 key={`pulse-1-${country.cca2}`}
-                className="animate-win-pulse pointer-events-none absolute inset-2 rounded-full border"
-                style={{ borderColor: 'var(--tile-green)' }}
+                className="animate-win-pulse pointer-events-none absolute inset-1 rounded-full border-2"
+                style={{
+                  borderColor: 'var(--tile-green)',
+                  animationDelay: '60ms',
+                }}
                 aria-hidden="true"
               />
               <span
                 key={`pulse-2-${country.cca2}`}
-                className="animate-win-pulse pointer-events-none absolute inset-6 rounded-full border"
+                className="animate-win-pulse pointer-events-none absolute inset-5 rounded-full border-2"
                 style={{
                   borderColor: 'var(--accent-gold)',
-                  animationDelay: '130ms',
+                  animationDelay: '210ms',
                 }}
+                aria-hidden="true"
+              />
+              {/* 4 Cardinal Crosshair Lock-In Ticks */}
+              <span
+                key={`ch-n-${country.cca2}`}
+                className="animate-crosshair-lock pointer-events-none absolute top-0 left-1/2 -ml-[1px] h-3.5 w-[2px]"
+                style={
+                  {
+                    backgroundColor: 'var(--tile-green)',
+                    '--ch-y': '-14px',
+                    animationDelay: '60ms',
+                  } as React.CSSProperties
+                }
+                aria-hidden="true"
+              />
+              <span
+                key={`ch-s-${country.cca2}`}
+                className="animate-crosshair-lock pointer-events-none absolute bottom-0 left-1/2 -ml-[1px] h-3.5 w-[2px]"
+                style={
+                  {
+                    backgroundColor: 'var(--tile-green)',
+                    '--ch-y': '14px',
+                    animationDelay: '60ms',
+                  } as React.CSSProperties
+                }
+                aria-hidden="true"
+              />
+              <span
+                key={`ch-w-${country.cca2}`}
+                className="animate-crosshair-lock pointer-events-none absolute top-1/2 left-0 -mt-[1px] h-[2px] w-3.5"
+                style={
+                  {
+                    backgroundColor: 'var(--tile-green)',
+                    '--ch-x': '-14px',
+                    animationDelay: '60ms',
+                  } as React.CSSProperties
+                }
+                aria-hidden="true"
+              />
+              <span
+                key={`ch-e-${country.cca2}`}
+                className="animate-crosshair-lock pointer-events-none absolute top-1/2 right-0 -mt-[1px] h-[2px] w-3.5"
+                style={
+                  {
+                    backgroundColor: 'var(--tile-green)',
+                    '--ch-x': '14px',
+                    animationDelay: '60ms',
+                  } as React.CSSProperties
+                }
                 aria-hidden="true"
               />
             </>
           )}
 
           <div
-            key={won ? `win-${country.cca2}` : country.cca2}
+            key={country.cca2}
             className={`h-full w-full ${won ? 'animate-silhouette-win' : ''}`}
           >
             <svg
@@ -178,7 +240,7 @@ export function SilhouetteStage({
                     strokeWidth="1.25"
                     vectorEffect="non-scaling-stroke"
                     strokeLinejoin="round"
-                    className="transition-[fill,stroke] duration-[220ms] ease-[var(--rh-ease)]"
+                    className="transition-[fill,stroke] duration-[320ms] ease-[var(--rh-ease)]"
                   />
                 </g>
               )}
@@ -205,6 +267,7 @@ export function SilhouetteStage({
           style={{
             backgroundColor: 'var(--bg-muted)',
             borderColor: 'var(--border-subtle)',
+            animationDelay: won ? '100ms' : undefined,
           }}
         >
           <div className="flex items-center gap-3 min-w-0">

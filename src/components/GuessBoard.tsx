@@ -76,16 +76,16 @@ export function GuessBoard({ guesses, unit, lang }: GuessBoardProps) {
               {entry.isCorrect ? '🎯' : DIRECTION_ARROWS[entry.direction]}
             </span>
 
-            <div className="flex items-center gap-2">
-              <div className="hidden sm:flex items-center gap-0.5" aria-hidden="true">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <div className="flex items-center gap-0.5" aria-hidden="true">
                 {squares.map((sq, sIdx) => (
                   <span
                     key={sIdx}
-                    className={`h-3.5 w-3.5 rounded-[2px] ${
+                    className={`h-2.5 w-2.5 sm:h-3.5 sm:w-3.5 rounded-[2px] ${
                       entry.isCorrect ? 'animate-tile-wave' : ''
                     }`}
                     style={{
-                      animationDelay: entry.isCorrect ? `${sIdx * 55}ms` : undefined,
+                      animationDelay: entry.isCorrect ? `${80 + sIdx * 70}ms` : undefined,
                       backgroundColor:
                         sq === 'green'
                           ? 'var(--tile-green)'
@@ -97,7 +97,7 @@ export function GuessBoard({ guesses, unit, lang }: GuessBoardProps) {
                 ))}
               </div>
               <span
-                className="rh-text-sm rh-tabular w-11 text-right font-semibold"
+                className="rh-text-sm rh-tabular w-10 sm:w-11 text-right font-semibold"
                 style={{ color: entry.isCorrect ? 'var(--success)' : undefined }}
               >
                 {entry.proximity}%
