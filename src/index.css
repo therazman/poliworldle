@@ -278,6 +278,78 @@
   animation: revealSlide var(--rh-dur-med) var(--rh-ease) forwards;
 }
 
+@keyframes rhWinPulse {
+  0% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  22% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.24);
+  }
+}
+
+@keyframes rhSilhouetteWin {
+  0% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.065);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes rhTileWave {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.65);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes rhWinCheck {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.16);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-win-pulse {
+  animation: rhWinPulse 760ms var(--rh-ease) forwards;
+}
+
+.animate-silhouette-win {
+  animation: rhSilhouetteWin 520ms var(--rh-ease) forwards;
+}
+
+.animate-tile-wave {
+  animation: rhTileWave 360ms var(--rh-ease) both;
+}
+
+.animate-win-check {
+  animation: rhWinCheck 380ms var(--rh-ease) both;
+}
+
 /* Native <dialog> modal shell (C3) */
 dialog.rh-dialog {
   margin: auto;

@@ -41,8 +41,12 @@ describe('195 Sovereign States Dataset Integrity', () => {
     for (const c of COUNTRIES) {
       const silFile = path.join(PUBLIC_DIR, 'silhouettes', `${c.cca2}.json`);
       expect(fs.existsSync(silFile), `${c.cca2} missing silhouette file`).toBe(true);
-      const silData = JSON.parse(fs.readFileSync(silFile, 'utf8')) as { d: string };
+      const silData = JSON.parse(fs.readFileSync(silFile, 'utf8')) as {
+        d: string;
+        viewBox?: string;
+      };
       expect(silData.d.length, `${c.cca2} empty silhouette`).toBeGreaterThan(20);
+      expect(silData.viewBox?.length, `${c.cca2} missing viewBox`).toBeGreaterThan(4);
 
       const flagFile = path.join(PUBLIC_DIR, 'flags', `${c.cca2.toLowerCase()}.svg`);
       expect(fs.existsSync(flagFile), `${c.cca2} missing flag SVG`).toBe(true);

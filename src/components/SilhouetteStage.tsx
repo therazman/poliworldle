@@ -4,7 +4,13 @@ import { getCountryDisplayName, localizeSubregion, UI_TEXT } from '../i18n/trans
 import type { CountryRecord, Language } from '../types/polity';
 import { CountryFlag } from './CountryFlag';
 
-const silhouetteCache = new Map<string, string>();
+interface SilhouetteData {
+  d: string;
+  viewBox: string;
+  transform?: string;
+}
+
+const silhouetteCache = new Map<string, SilhouetteData>();
 
 interface SilhouetteStageProps {
   country: CountryRecord;
@@ -27,31 +33,44 @@ export function SilhouetteStage({
 }: SilhouetteStageProps) {
   const t = UI_TEXT[lang];
   const revealed = status !== 'playing';
+  const won = status === 'won';
   const displayName = getCountryDisplayName(country, lang);
   const subreg = localizeSubregion(country.subregion, lang);
 
-  const [silhouettePath, setSilhouettePath] = useState<string>(
-    () => country.silhouettePath ?? silhouetteCache.get(country.cca2) ?? '',
-  );
+  const [silhouette, setSilhouette] = useState<SilhouetteData | null>(() => {
+    if (country.silhouettePath) {
+      return { d: country.silhouettePath, viewBox: '0 0 300 300' };
+    }
+    return silhouetteCache.get(country.cca2) ?? null;
+  });
 
   useEffect(() => {
-    const inlineOrCached = country.silhouettePath ?? silhouetteCache.get(country.cca2);
-    if (inlineOrCached) {
-      setSilhouettePath(inlineOrCached);
+    if (country.silhouettePath) {
+      setSilhouette({ d: country.silhouettePath, viewBox: '0 0 300 300' });
+      return;
+    }
+    const cached = silhouetteCache.get(country.cca2);
+    if (cached) {
+      setSilhouette(cached);
       return;
     }
 
     let cancelled = false;
-    setSilhouettePath('');
+    setSilhouette(null);
     fetch(`${import.meta.env.BASE_URL}silhouettes/${country.cca2}.json`)
       .then((res) => {
         if (!res.ok) throw new Error(`Failed to load silhouette ${country.cca2}`);
-        return res.json() as Promise<{ d: string }>;
+        return res.json() as Promise<Partial<SilhouetteData>>;
       })
       .then((data) => {
         if (data?.d) {
-          silhouetteCache.set(country.cca2, data.d);
-          if (!cancelled) setSilhouettePath(data.d);
+          const parsed: SilhouetteData = {
+            d: data.d,
+            viewBox: data.viewBox || '0 0 300 300',
+            transform: data.transform,
+          };
+          silhouetteCache.set(country.cca2, parsed);
+          if (!cancelled) setSilhouette(parsed);
         }
       })
       .catch(() => {
@@ -68,7 +87,7 @@ export function SilhouetteStage({
       className="relative overflow-hidden rounded-[4px] border"
       style={{
         backgroundColor: 'var(--bg-surface)',
-        borderColor: 'var(--border-subtle)',
+        borderColor: won ? 'var(--tile-green)' : 'var(--border-subtle)',
       }}
     >
       {/* Cartographic Silhouette Canvas */}
@@ -113,27 +132,58 @@ export function SilhouetteStage({
         )}
 
         <div className="relative flex h-52 w-52 sm:h-60 sm:w-60 items-center justify-center">
-          <svg
-            viewBox="0 0 300 300"
-            className={`h-full w-full transition-[opacity,transform] duration-[220ms] ease-[var(--rh-ease)] ${
-              silhouettePath ? 'opacity-100' : 'opacity-0'
-            }`}
-            style={{
-              transform: revealed ? 'rotate(0deg)' : `rotate(${rotationDeg}deg)`,
-            }}
-            role="img"
-            aria-label={revealed ? displayName : 'Mystery country map silhouette'}
-          >
-            {silhouettePath && (
-              <path
-                d={silhouettePath}
-                fill="var(--silhouette-fill)"
-                stroke="var(--silhouette-stroke)"
-                strokeWidth="1.25"
-                strokeLinejoin="round"
+          {/* Calibrated Cartographic Lock-In Rings on Correct Guess */}
+          {won && (
+            <>
+              <span
+                key={`pulse-1-${country.cca2}`}
+                className="animate-win-pulse pointer-events-none absolute inset-2 rounded-full border"
+                style={{ borderColor: 'var(--tile-green)' }}
+                aria-hidden="true"
               />
-            )}
-          </svg>
+              <span
+                key={`pulse-2-${country.cca2}`}
+                className="animate-win-pulse pointer-events-none absolute inset-6 rounded-full border"
+                style={{
+                  borderColor: 'var(--accent-gold)',
+                  animationDelay: '130ms',
+                }}
+                aria-hidden="true"
+              />
+            </>
+          )}
+
+          <div
+            key={won ? `win-${country.cca2}` : country.cca2}
+            className={`h-full w-full ${won ? 'animate-silhouette-win' : ''}`}
+          >
+            <svg
+              viewBox={silhouette?.viewBox ?? '0 0 300 300'}
+              preserveAspectRatio="xMidYMid meet"
+              className={`h-full w-full transition-[opacity,transform] duration-[220ms] ease-[var(--rh-ease)] ${
+                silhouette ? 'opacity-100' : 'opacity-0'
+              }`}
+              style={{
+                transform: revealed ? 'rotate(0deg)' : `rotate(${rotationDeg}deg)`,
+              }}
+              role="img"
+              aria-label={revealed ? displayName : 'Mystery country map silhouette'}
+            >
+              {silhouette && (
+                <g transform={silhouette.transform}>
+                  <path
+                    d={silhouette.d}
+                    fill={won ? 'var(--tile-green)' : 'var(--silhouette-fill)'}
+                    stroke={won ? 'var(--success)' : 'var(--silhouette-stroke)'}
+                    strokeWidth="1.25"
+                    vectorEffect="non-scaling-stroke"
+                    strokeLinejoin="round"
+                    className="transition-[fill,stroke] duration-[220ms] ease-[var(--rh-ease)]"
+                  />
+                </g>
+              )}
+            </svg>
+          </div>
         </div>
 
         {status === 'playing' && isPractice && onGiveUpPractice && (
@@ -169,7 +219,10 @@ export function SilhouetteStage({
                     className="inline-flex items-center gap-1 rh-text-sm rh-tabular font-semibold"
                     style={{ color: 'var(--success)' }}
                   >
-                    <CheckCircle2 className="h-4 w-4 shrink-0 self-center" aria-hidden="true" />
+                    <CheckCircle2
+                      className="animate-win-check h-4 w-4 shrink-0 self-center"
+                      aria-hidden="true"
+                    />
                     {t.solvedIn(guessCount)}
                   </span>
                 ) : (

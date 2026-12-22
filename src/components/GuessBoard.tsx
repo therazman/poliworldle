@@ -81,8 +81,11 @@ export function GuessBoard({ guesses, unit, lang }: GuessBoardProps) {
                 {squares.map((sq, sIdx) => (
                   <span
                     key={sIdx}
-                    className="h-3.5 w-3.5 rounded-[2px]"
+                    className={`h-3.5 w-3.5 rounded-[2px] ${
+                      entry.isCorrect ? 'animate-tile-wave' : ''
+                    }`}
                     style={{
+                      animationDelay: entry.isCorrect ? `${sIdx * 55}ms` : undefined,
                       backgroundColor:
                         sq === 'green'
                           ? 'var(--tile-green)'
@@ -93,7 +96,10 @@ export function GuessBoard({ guesses, unit, lang }: GuessBoardProps) {
                   />
                 ))}
               </div>
-              <span className="rh-text-sm rh-tabular w-11 text-right font-semibold">
+              <span
+                className="rh-text-sm rh-tabular w-11 text-right font-semibold"
+                style={{ color: entry.isCorrect ? 'var(--success)' : undefined }}
+              >
                 {entry.proximity}%
               </span>
             </div>
